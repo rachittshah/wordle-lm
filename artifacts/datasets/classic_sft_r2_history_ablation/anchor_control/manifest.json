@@ -1,0 +1,182 @@
+{
+  "alignment_validation": {
+    "assistant_target_stream_sha256": "86d1823aa5359306c57e0c0858720aedcffff351257fe83136eff8c2d493eea7",
+    "differing_user_prompt_rows": 1024,
+    "identical_assistant_target_stream": true,
+    "identical_candidate_identity_stream": true,
+    "identical_system_message_stream": true,
+    "rows_per_arm": 4096,
+    "slot_id_stream_sha256": "c678ccdcb075cf4c29025b24b77a824a257d58f7b4f9573be5ca9028fd0ed2a2"
+  },
+  "arm": "anchor_control",
+  "canonical_r2_history_contrast": true,
+  "distribution": {
+    "by_candidate_count_bin": {
+      "1": 512,
+      "16-63": 264,
+      "2-4": 2189,
+      "5-15": 1065,
+      "64+": 66
+    },
+    "by_component": {
+      "history_contrast_pair": 2048,
+      "shared_replay": 2048
+    },
+    "by_slot_role": {
+      "anchor_replay_control": 1024,
+      "later_non_singleton": 992,
+      "repeat_anchor": 1024,
+      "root": 32,
+      "singleton": 512,
+      "turn1_non_singleton": 512
+    },
+    "by_turn": {
+      "0": 32,
+      "1": 516,
+      "2": 643,
+      "3": 1560,
+      "4": 1286,
+      "5": 59
+    },
+    "max_state_repeats": 32,
+    "rows": 4096,
+    "singleton_rows": 512,
+    "state_repeat_histogram": {
+      "1": 1232,
+      "10": 43,
+      "2": 258,
+      "32": 1,
+      "4": 184,
+      "5": 100,
+      "6": 67,
+      "8": 31
+    },
+    "turn_le_1_rows": 548,
+    "unique_states": 1916
+  },
+  "experiment_manifest": "../manifest.json",
+  "experiment_schema_version": 1,
+  "heldout_targets_count": 0,
+  "optimizer_alignment_preflight_required": true,
+  "outputs": {
+    "test": {
+      "enabled": false,
+      "present": false
+    },
+    "train": {
+      "path": "train.jsonl",
+      "record_count": 4096,
+      "sha256": "5bb079d48b149348c931fb22594622ada57c872a7f6811f978ea4c45756181c1"
+    },
+    "train_provenance": {
+      "alignment_binding": "per-row canonical chat_record_sha256 plus slot_id",
+      "line_aligned_with_train": true,
+      "path": "train_provenance.jsonl",
+      "record_count": 4096,
+      "sha256": "31005721670886fdfef9a10ebd467d40c84a8d23eb97bacd3169bd70c875b84e"
+    },
+    "valid": {
+      "byte_identical_to_frozen_parent": true,
+      "path": "valid.jsonl",
+      "record_count": 1206,
+      "sha256": "1e6c61e5fd69025fdd8e5a01b963dd2a1b7ce947609b211a352a81f45bcfd055"
+    }
+  },
+  "package_schema_version": 1,
+  "row_count": 4096,
+  "row_validation": {
+    "all_candidate_sets_independently_replayed": true,
+    "all_episode_targets_in_frozen_train": true,
+    "all_source_splits_train": true,
+    "chat_rows_verified": 4096,
+    "episode_lineage_links_verified": 70264,
+    "unique_states_replayed": 1916
+  },
+  "sampling": {
+    "pairs": {
+      "capped_ticket_capacity": 1029,
+      "fabricated_tickets": 0,
+      "max_pair_repeats": 5,
+      "max_selected_pair_repeats": 5,
+      "minimum_unique_pairs": 439,
+      "observed_pair_occurrences": 1199,
+      "quota": 1024,
+      "selected_repeat_histogram": {
+        "1": 122,
+        "2": 181,
+        "3": 67,
+        "4": 31,
+        "5": 43
+      },
+      "selected_unique_pairs": 444,
+      "unique_pair_pool": 444
+    },
+    "shared": {
+      "categories": {
+        "later_non_singleton": {
+          "cap": 2,
+          "capacity": 1712,
+          "max_selected_state_repeats": 2,
+          "quota": 992,
+          "selected_repeat_histogram": {
+            "1": 720,
+            "2": 136
+          },
+          "selected_unique_states": 856,
+          "unique_pool_states": 856
+        },
+        "root": {
+          "cap": 32,
+          "capacity": 32,
+          "max_selected_state_repeats": 32,
+          "quota": 32,
+          "selected_repeat_histogram": {
+            "32": 1
+          },
+          "selected_unique_states": 1,
+          "unique_pool_states": 1
+        },
+        "singleton": {
+          "cap": 1,
+          "capacity": 2413,
+          "max_selected_state_repeats": 1,
+          "quota": 512,
+          "selected_repeat_histogram": {
+            "1": 512
+          },
+          "selected_unique_states": 512,
+          "unique_pool_states": 2413
+        },
+        "turn1_non_singleton": {
+          "cap": 5,
+          "capacity": 515,
+          "max_selected_state_repeats": 5,
+          "quota": 512,
+          "selected_repeat_histogram": {
+            "4": 3,
+            "5": 100
+          },
+          "selected_unique_states": 103,
+          "unique_pool_states": 103
+        }
+      },
+      "quotas": {
+        "later_non_singleton": 992,
+        "root": 32,
+        "singleton": 512,
+        "turn1_non_singleton": 512
+      },
+      "rows": 2048,
+      "silent_redistribution": false
+    }
+  },
+  "seed": 42,
+  "source_split": "train",
+  "system_prompt_sha256": "49e841e3ebb4a54cc36436132a74b420b506f007ea158e3be05f9991a15c5553",
+  "test_examples_read": 0,
+  "test_split_policy": "disabled; no test examples read or packaged",
+  "train_targets": {
+    "count": 1620,
+    "sha256": "9126c0b32f850daa0141508c1ae80f9c852f2fdaecbc0c6be766ba74fb7927bc"
+  }
+}

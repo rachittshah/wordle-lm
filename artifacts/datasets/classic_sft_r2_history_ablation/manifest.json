@@ -1,0 +1,750 @@
+{
+  "alignment_validation": {
+    "assistant_target_stream_sha256": "86d1823aa5359306c57e0c0858720aedcffff351257fe83136eff8c2d493eea7",
+    "differing_user_prompt_rows": 1024,
+    "identical_assistant_target_stream": true,
+    "identical_candidate_identity_stream": true,
+    "identical_system_message_stream": true,
+    "rows_per_arm": 4096,
+    "slot_id_stream_sha256": "c678ccdcb075cf4c29025b24b77a824a257d58f7b4f9573be5ca9028fd0ed2a2"
+  },
+  "arm_distributions": {
+    "anchor_control": {
+      "by_candidate_count_bin": {
+        "1": 512,
+        "16-63": 264,
+        "2-4": 2189,
+        "5-15": 1065,
+        "64+": 66
+      },
+      "by_component": {
+        "history_contrast_pair": 2048,
+        "shared_replay": 2048
+      },
+      "by_slot_role": {
+        "anchor_replay_control": 1024,
+        "later_non_singleton": 992,
+        "repeat_anchor": 1024,
+        "root": 32,
+        "singleton": 512,
+        "turn1_non_singleton": 512
+      },
+      "by_turn": {
+        "0": 32,
+        "1": 516,
+        "2": 643,
+        "3": 1560,
+        "4": 1286,
+        "5": 59
+      },
+      "max_state_repeats": 32,
+      "rows": 4096,
+      "singleton_rows": 512,
+      "state_repeat_histogram": {
+        "1": 1232,
+        "10": 43,
+        "2": 258,
+        "32": 1,
+        "4": 184,
+        "5": 100,
+        "6": 67,
+        "8": 31
+      },
+      "turn_le_1_rows": 548,
+      "unique_states": 1916
+    },
+    "contrast": {
+      "by_candidate_count_bin": {
+        "1": 512,
+        "16-63": 264,
+        "2-4": 2189,
+        "5-15": 1065,
+        "64+": 66
+      },
+      "by_component": {
+        "history_contrast_pair": 2048,
+        "shared_replay": 2048
+      },
+      "by_slot_role": {
+        "later_non_singleton": 992,
+        "post_repeat_successor": 1024,
+        "repeat_anchor": 1024,
+        "root": 32,
+        "singleton": 512,
+        "turn1_non_singleton": 512
+      },
+      "by_turn": {
+        "0": 32,
+        "1": 516,
+        "2": 613,
+        "3": 1155,
+        "4": 1162,
+        "5": 618
+      },
+      "max_state_repeats": 32,
+      "rows": 4096,
+      "singleton_rows": 512,
+      "state_repeat_histogram": {
+        "1": 1384,
+        "10": 16,
+        "2": 404,
+        "3": 84,
+        "32": 1,
+        "4": 108,
+        "5": 151,
+        "6": 25,
+        "8": 12,
+        "9": 3
+      },
+      "turn_le_1_rows": 548,
+      "unique_states": 2188
+    }
+  },
+  "arm_row_validation": {
+    "anchor_control": {
+      "all_candidate_sets_independently_replayed": true,
+      "all_episode_targets_in_frozen_train": true,
+      "all_source_splits_train": true,
+      "chat_rows_verified": 4096,
+      "episode_lineage_links_verified": 70264,
+      "unique_states_replayed": 1916
+    },
+    "contrast": {
+      "all_candidate_sets_independently_replayed": true,
+      "all_episode_targets_in_frozen_train": true,
+      "all_source_splits_train": true,
+      "chat_rows_verified": 4096,
+      "episode_lineage_links_verified": 70264,
+      "unique_states_replayed": 2188
+    }
+  },
+  "arm_teacher_signal": {
+    "anchor_control": {
+      "rows": 4096,
+      "rows_by_candidate_count_bin": {
+        "1": 512,
+        "16-63": 264,
+        "2-4": 2189,
+        "5-15": 1065,
+        "64+": 66
+      },
+      "rows_by_selection_stratum": {
+        "agreement_or_other": 165,
+        "anchor_replay_control": 1024,
+        "expert": 459,
+        "invalid_rescue": 112,
+        "novel_legal_disagreement": 714,
+        "repeat_anchor": 1024,
+        "repeat_rescue": 598
+      },
+      "rows_by_source": {
+        "dagger": 3637,
+        "expert": 459
+      },
+      "rows_by_turn": {
+        "0": 32,
+        "1": 516,
+        "2": 643,
+        "3": 1560,
+        "4": 1286,
+        "5": 59
+      },
+      "rows_by_turn_and_source": {
+        "0": {
+          "expert": 32
+        },
+        "1": {
+          "dagger": 516
+        },
+        "2": {
+          "dagger": 417,
+          "expert": 226
+        },
+        "3": {
+          "dagger": 1365,
+          "expert": 195
+        },
+        "4": {
+          "dagger": 1280,
+          "expert": 6
+        },
+        "5": {
+          "dagger": 59
+        }
+      },
+      "skew": {
+        "candidate_count_eq_1_rows": 512,
+        "candidate_count_eq_1_share": 0.125,
+        "candidate_count_ge_5_rows": 1395,
+        "candidate_count_ge_5_share": 0.340576171875,
+        "turn_le_1_rows": 548,
+        "turn_le_1_share": 0.1337890625
+      },
+      "unique_states": 1916,
+      "unique_states_by_turn": {
+        "0": 1,
+        "1": 107,
+        "2": 531,
+        "3": 814,
+        "4": 404,
+        "5": 59
+      }
+    },
+    "contrast": {
+      "rows": 4096,
+      "rows_by_candidate_count_bin": {
+        "1": 512,
+        "16-63": 264,
+        "2-4": 2189,
+        "5-15": 1065,
+        "64+": 66
+      },
+      "rows_by_selection_stratum": {
+        "agreement_or_other": 165,
+        "expert": 459,
+        "invalid_rescue": 112,
+        "novel_legal_disagreement": 714,
+        "post_repeat_successor": 1024,
+        "repeat_anchor": 1024,
+        "repeat_rescue": 598
+      },
+      "rows_by_source": {
+        "dagger": 3637,
+        "expert": 459
+      },
+      "rows_by_turn": {
+        "0": 32,
+        "1": 516,
+        "2": 613,
+        "3": 1155,
+        "4": 1162,
+        "5": 618
+      },
+      "rows_by_turn_and_source": {
+        "0": {
+          "expert": 32
+        },
+        "1": {
+          "dagger": 516
+        },
+        "2": {
+          "dagger": 387,
+          "expert": 226
+        },
+        "3": {
+          "dagger": 960,
+          "expert": 195
+        },
+        "4": {
+          "dagger": 1156,
+          "expert": 6
+        },
+        "5": {
+          "dagger": 618
+        }
+      },
+      "skew": {
+        "candidate_count_eq_1_rows": 512,
+        "candidate_count_eq_1_share": 0.125,
+        "candidate_count_ge_5_rows": 1395,
+        "candidate_count_ge_5_share": 0.340576171875,
+        "turn_le_1_rows": 548,
+        "turn_le_1_share": 0.1337890625
+      },
+      "unique_states": 2188,
+      "unique_states_by_turn": {
+        "0": 1,
+        "1": 107,
+        "2": 531,
+        "3": 815,
+        "4": 429,
+        "5": 305
+      }
+    }
+  },
+  "builder_code_identity": {
+    "commit": "ca2d33aedc6395ceef76e8b3c54abbfa898f3ec8",
+    "dirty": false,
+    "repository": true
+  },
+  "canonical_r2_history_contrast": true,
+  "cli_args": {
+    "dataset_manifest": "data/classic_sft_v1/manifest.json",
+    "endgame_threshold": 15,
+    "guesses": "data/classic/allowed_guesses.txt",
+    "matrix_cache": "cache/classic_patterns.json",
+    "max_pair_repeats": 5,
+    "max_turns": 6,
+    "output_dir": "artifacts/datasets/classic_sft_r2_history_ablation",
+    "pair_count": 1024,
+    "r1_package": "artifacts/datasets/classic_sft_r1_dagger",
+    "r2_episodes": "artifacts/dagger/r2/episodes.jsonl",
+    "r2_manifest": "artifacts/dagger/r2/manifest.json",
+    "r2_states": "artifacts/dagger/r2/states.jsonl",
+    "rows_per_arm": 4096,
+    "seed": 42,
+    "shared_rows": 2048,
+    "solutions": "data/classic/solutions.txt",
+    "valid_jsonl": "data/classic_sft_v1/valid.jsonl"
+  },
+  "dataset_manifest_input": {
+    "path": "data/classic_sft_v1/manifest.json",
+    "sha256": "9f063035ff71d8d6d212b43130fd589ecdf3e323d8de22599704c406e10e3f59",
+    "split_intersections": {
+      "train_test": [],
+      "train_valid": [],
+      "valid_test": []
+    }
+  },
+  "experiment_schema_version": 1,
+  "frozen_validation_source": {
+    "byte_identical_between_arms": true,
+    "path": "data/classic_sft_v1/valid.jsonl",
+    "record_count": 1206,
+    "sha256": "1e6c61e5fd69025fdd8e5a01b963dd2a1b7ce947609b211a352a81f45bcfd055"
+  },
+  "heldout_targets_count": 0,
+  "input_integrity_checks": {
+    "all_bytes_sha256_pinned_into_immutable_snapshots_before_parse": true,
+    "all_parsers_and_matrix_loaders_consume_immutable_snapshot_bytes": true,
+    "all_paths_and_bytes_revalidated_immediately_before_atomic_publish": true,
+    "all_paths_exact_and_non_symlinked": true,
+    "atomic_publication_uses_kernel_no_replace_semantics": true,
+    "clean_builder_identity_revalidated_immediately_before_atomic_publish": true,
+    "output_parent_and_freshness_revalidated_before_atomic_publish": true,
+    "output_parent_device_and_inode_bound_across_staging": true
+  },
+  "lexicon_manifest": {
+    "guesses_count": 12972,
+    "guesses_sha256": "cbb6637f9250d224b9ced11a6b56ff1a36ad727e4e4616c7f4db7227b921be50",
+    "lexicon_sha256": "6386d84f41b71e379d39553243fe885acc3ccbbb1abcba1b13b5887c83d14eb8",
+    "solutions_count": 2315,
+    "solutions_sha256": "7a5d1f1fa08fe4d676afffaf33a9c849db26d56321ee70be7fe1bcade4397003"
+  },
+  "optimizer_alignment_boundary": {
+    "dataset_slot_stream_is_aligned": true,
+    "launch_preflight_required": "inspect the installed MLX-LM source and prove identical batch-index and masked-target streams across arms before causal training",
+    "pinned_mlx_lm_version": "0.31.1",
+    "pinned_source_expectation": "CacheDataset.itemlen is len(raw_record); strict chat rows each have one top-level key, so stable length sorting should preserve JSONL order"
+  },
+  "outputs": {
+    "arms": {
+      "anchor_control": {
+        "manifest_path": "anchor_control/manifest.json",
+        "manifest_sha256": "62c084b766d4f3e7a2a263c5cc9f29576fc947029bba3f25479c3b119ac2b814",
+        "path": "anchor_control",
+        "train_provenance_sha256": "31005721670886fdfef9a10ebd467d40c84a8d23eb97bacd3169bd70c875b84e",
+        "train_sha256": "5bb079d48b149348c931fb22594622ada57c872a7f6811f978ea4c45756181c1",
+        "valid_sha256": "1e6c61e5fd69025fdd8e5a01b963dd2a1b7ce947609b211a352a81f45bcfd055"
+      },
+      "contrast": {
+        "manifest_path": "contrast/manifest.json",
+        "manifest_sha256": "ff7e3936c9c00579259c95ae5614bf22b9c549af74dd6309fcb3c29bdff54385",
+        "path": "contrast",
+        "train_provenance_sha256": "f4319401b7863cf6b29c069fa1186b446b1b369105ae46dce07a568e17ebf559",
+        "train_sha256": "9385231fb5fc3da568943cde3cabc007758d3713e0feb50ec35e2b944e6820bd",
+        "valid_sha256": "1e6c61e5fd69025fdd8e5a01b963dd2a1b7ce947609b211a352a81f45bcfd055"
+      }
+    },
+    "test": {
+      "enabled": false,
+      "present": false
+    }
+  },
+  "r1_replay_package": {
+    "manifest_sha256": "9aaf549a23e94d9378f4e5fbe0d54440058b053bda39cadfaa5603d92906e5f1",
+    "path": "artifacts/datasets/classic_sft_r1_dagger",
+    "row_validation": {
+      "all_candidate_sets_independently_replayed": true,
+      "all_episode_targets_in_frozen_train": true,
+      "all_source_splits_train": true,
+      "chat_rows_verified": 8192,
+      "episode_lineage_links_verified": 68841,
+      "unique_states_replayed": 3373
+    },
+    "teacher_signal": {
+      "rows": 8192,
+      "rows_by_candidate_count_bin": {
+        "1": 5784,
+        "16-63": 128,
+        "2-4": 1622,
+        "5-15": 598,
+        "64+": 60
+      },
+      "rows_by_selection_stratum": {
+        "agreement_or_other": 244,
+        "expert": 4096,
+        "invalid_rescue": 1024,
+        "novel_legal_disagreement": 1229,
+        "repeat_rescue": 1599
+      },
+      "rows_by_source": {
+        "dagger": 4096,
+        "expert": 4096
+      },
+      "rows_by_turn": {
+        "0": 32,
+        "1": 471,
+        "2": 2836,
+        "3": 3152,
+        "4": 1246,
+        "5": 455
+      },
+      "rows_by_turn_and_source": {
+        "0": {
+          "expert": 32
+        },
+        "1": {
+          "dagger": 471
+        },
+        "2": {
+          "dagger": 976,
+          "expert": 1860
+        },
+        "3": {
+          "dagger": 1124,
+          "expert": 2028
+        },
+        "4": {
+          "dagger": 1070,
+          "expert": 176
+        },
+        "5": {
+          "dagger": 455
+        }
+      },
+      "skew": {
+        "candidate_count_eq_1_rows": 5784,
+        "candidate_count_eq_1_share": 0.7060546875,
+        "candidate_count_ge_5_rows": 786,
+        "candidate_count_ge_5_share": 0.095947265625,
+        "turn_le_1_rows": 503,
+        "turn_le_1_share": 0.0614013671875
+      },
+      "unique_states": 3373,
+      "unique_states_by_turn": {
+        "0": 1,
+        "1": 118,
+        "2": 954,
+        "3": 1455,
+        "4": 625,
+        "5": 220
+      }
+    },
+    "teacher_validation": {
+      "duplicate_rows_bound_by_teacher_index": 4819,
+      "exact_expert_actions_recomputed": true,
+      "provenance_rows_covered": 8192,
+      "states_verified": 3373,
+      "unique_candidate_sets_verified": 2190
+    }
+  },
+  "r2_collection": {
+    "code_identity": {
+      "commit": "aa9cd1ea75ede21e7e4f3ef5a6ff144c961c7e93",
+      "dirty": false,
+      "repository": true
+    },
+    "decode_config": {
+      "max_new_tokens": 8,
+      "temp": 0.0
+    },
+    "episode_count": 1620,
+    "episodes_path": "artifacts/dagger/r2/episodes.jsonl",
+    "feedback_matrix_identity": {
+      "allowed_guesses_sha256": "cbb6637f9250d224b9ced11a6b56ff1a36ad727e4e4616c7f4db7227b921be50",
+      "dtype": "uint8",
+      "lexicon_hash": "68428960d66e26ae12978d2afcb299625b812d1d6280bc50ed76ef2a06d818ec",
+      "matrix_content_sha256": "beb533c02171d00ad9859deb736d2c594cfa0feaa2c60d24232f5d8f9269e3f8",
+      "metadata_path": "cache/classic_patterns.json",
+      "metadata_sha256": "5fca008c222f9199dfa7027944940c844aa9f2af7087f2a74efdea06bdfe5900",
+      "npy_filename": "classic_patterns.npy",
+      "npy_path": "cache/classic_patterns.npy",
+      "npy_raw_sha256": "e9e4d12b3d3eb4fdf1fe65cdf2e9c2cc38f4ff8f1a61a4966f647de9c5328d69",
+      "schema_version": 2,
+      "shape": [
+        12972,
+        2315
+      ],
+      "solutions_sha256": "7a5d1f1fa08fe4d676afffaf33a9c849db26d56321ee70be7fe1bcade4397003"
+    },
+    "manifest_path": "artifacts/dagger/r2/manifest.json",
+    "manifest_schema_version": 2,
+    "max_turns": 6,
+    "model_identity": {
+      "adapter_identity": {
+        "adapter_config": {
+          "adapter_path": "artifacts/adapters/lfm2_350m_qlora_r1_dagger",
+          "batch_size": 8,
+          "config": "/Users/rshah/Downloads/wordle-lm/configs/lfm2_350m_qlora_r1_dagger.yaml",
+          "data": "artifacts/datasets/classic_sft_r1_dagger",
+          "fine_tune_type": "lora",
+          "grad_accumulation_steps": 1,
+          "grad_checkpoint": false,
+          "iters": 1200,
+          "learning_rate": 5e-05,
+          "lora_parameters": {
+            "dropout": 0.05,
+            "rank": 16,
+            "scale": 16
+          },
+          "lr_schedule": null,
+          "mask_prompt": true,
+          "max_seq_length": 256,
+          "model": "/Users/rshah/.cache/huggingface/hub/models--LiquidAI--LFM2.5-350M-MLX-4bit/snapshots/8188cd2d54e7a49544853ec017ae21c17f752fc5",
+          "num_layers": -1,
+          "optimizer": "adamw",
+          "optimizer_config": {
+            "adamw": {
+              "bias_correction": true,
+              "weight_decay": 0.01
+            }
+          },
+          "project_name": "wordle-lm-r1-dagger",
+          "report_to": null,
+          "resume_adapter_file": null,
+          "save_every": 100,
+          "seed": 42,
+          "steps_per_eval": 100,
+          "steps_per_report": 10,
+          "test": false,
+          "test_batches": 500,
+          "train": true,
+          "val_batches": 25
+        },
+        "adapter_config_sha256": "75702087f8e3137ad7a6b78758447a32aa2bbf7558dff559982950de8ea3e7cf",
+        "adapter_path": "artifacts/checkpoints/lfm2_350m_qlora_r1_step_1200",
+        "file_hashes_sha256": {
+          "adapter_config.json": "75702087f8e3137ad7a6b78758447a32aa2bbf7558dff559982950de8ea3e7cf",
+          "adapters.safetensors": "3282738319eb8ac219763c2f23b2396d59d98a56cfcd7c945ac37aad167dd8fa"
+        },
+        "weight_files": [
+          {
+            "filename": "adapters.safetensors",
+            "sha256": "3282738319eb8ac219763c2f23b2396d59d98a56cfcd7c945ac37aad167dd8fa",
+            "size_bytes": 24006114
+          }
+        ]
+      },
+      "adapter_path": "artifacts/checkpoints/lfm2_350m_qlora_r1_step_1200",
+      "architectures": [
+        "Lfm2ForCausalLM"
+      ],
+      "config_sha256": "9a8d76fffac255e7aeba7f154fd493e5b42c55b8bf150cc3478484adec6a98ed",
+      "declared_hidden_size": 1024,
+      "declared_num_hidden_layers": 16,
+      "declared_vocab_size": 65536,
+      "mlx_lm_version": "0.31.1",
+      "mlx_version": "0.31.1",
+      "model_path": "/Users/rshah/.cache/huggingface/hub/models--LiquidAI--LFM2.5-350M-MLX-4bit/snapshots/8188cd2d54e7a49544853ec017ae21c17f752fc5",
+      "model_type": "lfm2",
+      "quantization": {
+        "bits": 4,
+        "group_size": 64,
+        "mode": "affine"
+      },
+      "stated_param_range": "350M (per LiquidAI/LFM2.5-350M model name)",
+      "tokenizer_assets": [
+        {
+          "filename": "tokenizer.json",
+          "sha256": "df1d8d5ec5d091b460562ffd545e4a5e91d17d4a0db7ebe733be34ed374377bd",
+          "size_bytes": 4733389
+        },
+        {
+          "filename": "tokenizer_config.json",
+          "sha256": "75c287923e252b08b0a0f1c367bbe557ab23a681d0b71c5a34e0932ddbe2f5ee",
+          "size_bytes": 489
+        },
+        {
+          "filename": "generation_config.json",
+          "sha256": "1c72d35bb46c5102537eb114fea9a5c10ef928cc813401c3c12aef399c1f8e5d",
+          "size_bytes": 132
+        },
+        {
+          "filename": "chat_template.jinja",
+          "sha256": "21ccd660bfc9453da1de99dd3e0ac7fedcd3a08344289850cd8f39a4a55e8a96",
+          "size_bytes": 2554
+        }
+      ],
+      "weights_files": [
+        {
+          "filename": "model.safetensors",
+          "sha256": "f17b51362f7aa11a8dffafa6f44c625d5d695b2f76122eed11525104810ae809",
+          "size_bytes": 221809325
+        }
+      ]
+    },
+    "prompt_mode": "raw-history",
+    "reconciliation": {
+      "all_attempts_reconciled": true,
+      "all_states_reconciled": true,
+      "attempts": 9447,
+      "behavior_counts": {
+        "invalid_output_rescue": 267,
+        "repeat_output_executed": 3254,
+        "student_novel": 5926
+      },
+      "eligible_pair_occurrences": 1199,
+      "eligible_unique_pairs": 444,
+      "episodes": 1620,
+      "excluded_repeat_occurrences": {
+        "no_successor": 1193,
+        "singleton": 862
+      },
+      "solved": 163,
+      "states": 3735
+    },
+    "repeat_policy": "execute",
+    "states_path": "artifacts/dagger/r2/states.jsonl",
+    "teacher_validation": {
+      "exact_expert_actions_recomputed": true,
+      "states_verified": 3735,
+      "unique_candidate_sets_verified": 1561
+    }
+  },
+  "sampling": {
+    "pairs": {
+      "capped_ticket_capacity": 1029,
+      "fabricated_tickets": 0,
+      "max_pair_repeats": 5,
+      "max_selected_pair_repeats": 5,
+      "minimum_unique_pairs": 439,
+      "observed_pair_occurrences": 1199,
+      "quota": 1024,
+      "selected_repeat_histogram": {
+        "1": 122,
+        "2": 181,
+        "3": 67,
+        "4": 31,
+        "5": 43
+      },
+      "selected_unique_pairs": 444,
+      "unique_pair_pool": 444
+    },
+    "shared": {
+      "categories": {
+        "later_non_singleton": {
+          "cap": 2,
+          "capacity": 1712,
+          "max_selected_state_repeats": 2,
+          "quota": 992,
+          "selected_repeat_histogram": {
+            "1": 720,
+            "2": 136
+          },
+          "selected_unique_states": 856,
+          "unique_pool_states": 856
+        },
+        "root": {
+          "cap": 32,
+          "capacity": 32,
+          "max_selected_state_repeats": 32,
+          "quota": 32,
+          "selected_repeat_histogram": {
+            "32": 1
+          },
+          "selected_unique_states": 1,
+          "unique_pool_states": 1
+        },
+        "singleton": {
+          "cap": 1,
+          "capacity": 2413,
+          "max_selected_state_repeats": 1,
+          "quota": 512,
+          "selected_repeat_histogram": {
+            "1": 512
+          },
+          "selected_unique_states": 512,
+          "unique_pool_states": 2413
+        },
+        "turn1_non_singleton": {
+          "cap": 5,
+          "capacity": 515,
+          "max_selected_state_repeats": 5,
+          "quota": 512,
+          "selected_repeat_histogram": {
+            "4": 3,
+            "5": 100
+          },
+          "selected_unique_states": 103,
+          "unique_pool_states": 103
+        }
+      },
+      "quotas": {
+        "later_non_singleton": 992,
+        "root": 32,
+        "singleton": 512,
+        "turn1_non_singleton": 512
+      },
+      "rows": 2048,
+      "silent_redistribution": false
+    }
+  },
+  "sampling_algorithm_version": "paired-observed-repeat-tickets-v1",
+  "sampling_contract": {
+    "contrast_slots": [
+      "anchor",
+      "post_repeat_successor"
+    ],
+    "control_anchor_rows_possible_at_pair_cap": 10,
+    "control_slots": [
+      "anchor",
+      "anchor"
+    ],
+    "pair_cap_is_not_a_row_or_state_cap": true,
+    "pair_capped_capacity": 1029,
+    "pair_pool_occurrences": 1199,
+    "pair_pool_unique": 444,
+    "pair_ticket_cap_per_observed_pair": 5,
+    "pair_tickets": 1024,
+    "pair_units_adjacent_anchor_first": true,
+    "quota_rows_are_composition_counts_not_contiguous_file_regions": true,
+    "rows_per_arm": 4096,
+    "rows_per_pair_ticket": 2,
+    "selected_unique_pairs": 444,
+    "shared_caps": {
+      "later_non_singleton": 2,
+      "root": 32,
+      "singleton": 1,
+      "turn1_non_singleton": 5
+    },
+    "shared_quotas": {
+      "later_non_singleton": 992,
+      "root": 32,
+      "singleton": 512,
+      "turn1_non_singleton": 512
+    },
+    "shared_rows": 2048,
+    "shared_unique_pool_census": {
+      "later_non_singleton": 856,
+      "root": 1,
+      "singleton": 2413,
+      "turn1_non_singleton": 103
+    },
+    "silent_redistribution": false
+  },
+  "seed": 42,
+  "source_file_sha256": {
+    "artifacts/dagger/r2/episodes.jsonl": "89402769cdfe8757f9e40d58e19a4f52702ddb74752901bafa3976553d7fcfe3",
+    "artifacts/dagger/r2/manifest.json": "cf35239fc985191207a756f3780201c843fd11361c10443921ab00db10abf11e",
+    "artifacts/dagger/r2/states.jsonl": "f8924c98bcc88630353d9e36c8cbc678303a21bf006b29dda5baaa330c4f27d5",
+    "artifacts/datasets/classic_sft_r1_dagger/manifest.json": "9aaf549a23e94d9378f4e5fbe0d54440058b053bda39cadfaa5603d92906e5f1",
+    "artifacts/datasets/classic_sft_r1_dagger/train.jsonl": "8e8a9ffe83b71320bf7746c36d419a9bc96c055fa6ddda119a193c72a56229d0",
+    "artifacts/datasets/classic_sft_r1_dagger/train_provenance.jsonl": "152d1244a66d4883e9f2ebe75e4c78914ad501ca684af4c5745201fc4cf3282a",
+    "artifacts/datasets/classic_sft_r1_dagger/valid.jsonl": "1e6c61e5fd69025fdd8e5a01b963dd2a1b7ce947609b211a352a81f45bcfd055",
+    "cache/classic_patterns.json": "5fca008c222f9199dfa7027944940c844aa9f2af7087f2a74efdea06bdfe5900",
+    "cache/classic_patterns.npy": "e9e4d12b3d3eb4fdf1fe65cdf2e9c2cc38f4ff8f1a61a4966f647de9c5328d69",
+    "data/classic/allowed_guesses.txt": "feacc549249b5dcb43e2799fbbcda14ebc33d55904fb15d043779104e60c1579",
+    "data/classic/solutions.txt": "f40e47975cf360ff9febe7d49c8e285054d8fa3fb9644cea575922060951d6ee",
+    "data/classic_sft_v1/manifest.json": "9f063035ff71d8d6d212b43130fd589ecdf3e323d8de22599704c406e10e3f59",
+    "data/classic_sft_v1/valid.jsonl": "1e6c61e5fd69025fdd8e5a01b963dd2a1b7ce947609b211a352a81f45bcfd055"
+  },
+  "source_split": "train",
+  "state_schema_version": 2,
+  "system_prompt_sha256": "49e841e3ebb4a54cc36436132a74b420b506f007ea158e3be05f9991a15c5553",
+  "test_examples_read": 0,
+  "train_targets": {
+    "count": 1620,
+    "sha256": "9126c0b32f850daa0141508c1ae80f9c852f2fdaecbc0c6be766ba74fb7927bc"
+  }
+}
