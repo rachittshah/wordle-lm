@@ -175,7 +175,9 @@ class TestStudentProposalClassificationAndAggregation(unittest.TestCase):
             raw_output_available=True, outer_whitespace_changed=True,
             proposal_source=PROPOSAL_SOURCE_STRUCTURED_GENERATION,
         )
-        student = lambda guesses, feedbacks, candidates, allowed: proposal
+        def student(guesses, feedbacks, candidates, allowed):
+            return proposal
+
         result = run_dagger_episode(self.lex, self.expert, student, 'eerie', max_turns=1)
         attempt = result['attempts'][0]
         self.assertEqual(attempt['behavior'], BEHAVIOR_STUDENT_NOVEL)
@@ -186,8 +188,36 @@ class TestStudentProposalClassificationAndAggregation(unittest.TestCase):
         self.assertTrue(attempt['outer_whitespace_changed'])
         self.assertEqual(attempt['proposal_source'], PROPOSAL_SOURCE_STRUCTURED_GENERATION)
 
+    def test_persisted_generation_record_excludes_wall_clock_timing(self):
+        generation_record = {
+            'raw_output': 'abbey',
+            'stripped_output': 'abbey',
+            'prompt_sha256': 'a' * 64,
+            'elapsed_s': 1.2345,
+        }
+        proposal = StudentProposal(
+            stripped_output='abbey', classified_output='abbey', raw_output='abbey',
+            generation_record=generation_record,
+        )
+
+        def student(guesses, feedbacks, candidates, allowed):
+            return proposal
+
+        result = run_dagger_episode(
+            self.lex, self.expert, student, 'eerie', max_turns=1
+        )
+        persisted = result['attempts'][0]['generation_record']
+        self.assertEqual(persisted, {
+            'raw_output': 'abbey',
+            'stripped_output': 'abbey',
+            'prompt_sha256': 'a' * 64,
+        })
+        self.assertEqual(generation_record['elapsed_s'], 1.2345)
+
     def test_legacy_string_student_marked_raw_unavailable(self):
-        student = lambda guesses, feedbacks, candidates, allowed: 'abbey'
+        def student(guesses, feedbacks, candidates, allowed):
+            return 'abbey'
+
         result = run_dagger_episode(self.lex, self.expert, student, 'eerie', max_turns=1)
         attempt = result['attempts'][0]
         self.assertEqual(attempt['proposal_source'], PROPOSAL_SOURCE_LEGACY_STRIPPED)
@@ -201,7 +231,9 @@ class TestStudentProposalClassificationAndAggregation(unittest.TestCase):
             raw_output='  not a word  \n', raw_output_available=True,
             outer_whitespace_changed=True,
         )
-        student = lambda guesses, feedbacks, candidates, allowed: proposal
+        def student(guesses, feedbacks, candidates, allowed):
+            return proposal
+
         result = run_dagger_episode(self.lex, self.expert, student, 'eerie', max_turns=1)
         attempt = result['attempts'][0]
         self.assertEqual(attempt['behavior'], BEHAVIOR_INVALID_RESCUE)
@@ -212,7 +244,9 @@ class TestStudentProposalClassificationAndAggregation(unittest.TestCase):
             stripped_output='abbey', classified_output='abbey', raw_output='  abbey\n',
             raw_output_available=True, outer_whitespace_changed=True,
         )
-        student = lambda guesses, feedbacks, candidates, allowed: proposal
+        def student(guesses, feedbacks, candidates, allowed):
+            return proposal
+
         episodes = [run_dagger_episode(self.lex, self.expert, student, 'eerie', max_turns=1)]
         examples = aggregate_training_examples(episodes)
         self.assertEqual(len(examples), 1)
@@ -221,7 +255,9 @@ class TestStudentProposalClassificationAndAggregation(unittest.TestCase):
         self.assertIn(repr('abbey'), entry['stripped_proposal_counts'])
 
     def test_legacy_student_never_contributes_fake_raw_count(self):
-        student = lambda guesses, feedbacks, candidates, allowed: 'abbey'
+        def student(guesses, feedbacks, candidates, allowed):
+            return 'abbey'
+
         episodes = [run_dagger_episode(self.lex, self.expert, student, 'eerie', max_turns=1)]
         examples = aggregate_training_examples(episodes)
         entry = examples[0]

@@ -133,6 +133,24 @@ def _normalize_student_proposal(raw_result):
     )
 
 
+def _stable_generation_record(generation_record):
+    """
+    Return deterministic generation provenance for a persisted rollout.
+
+    Wall-clock latency remains available through the model policy's bounded
+    in-memory diagnostics, but it is not part of model behavior and would make
+    otherwise identical episode JSONL differ across reruns.
+    """
+    if generation_record is None:
+        return None
+    if not isinstance(generation_record, dict):
+        raise ValueError("StudentProposal.generation_record must be a dict or None")
+    return {
+        key: value for key, value in generation_record.items()
+        if key != 'elapsed_s'
+    }
+
+
 def _candidate_sha256(candidates):
     """Public: canonical SHA-256 identity of a candidate set (order-independent)."""
     return sha256_targets(candidates)
@@ -387,7 +405,7 @@ def run_dagger_episode(
             'raw_output_available': proposal.raw_output_available,
             'outer_whitespace_changed': proposal.outer_whitespace_changed,
             'proposal_source': proposal.proposal_source,
-            'generation_record': proposal.generation_record,
+            'generation_record': _stable_generation_record(proposal.generation_record),
             'behavior': behavior,
             'repeat_policy': repeat_policy,
             'executed_action': executed_action,
