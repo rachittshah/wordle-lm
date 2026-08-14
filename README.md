@@ -43,6 +43,15 @@ the base reference, an independent post-training estimate requires a newly
 frozen holdout or external profile; this protocol does not repeatedly score
 the existing test split.
 
+The offline [r1 conditioning audit](reports/r1_conditioning_audit.json)
+shows that this is not just closed-loop state novelty. At the first
+post-opener state, 345/347 validation occurrences were represented in the
+training package, yet step 1,200 selected the stored teacher action only
+80/345 times (step 400: 1/345). The package itself placed 5,784/8,192 rows
+on singleton-candidate states and only 503/8,192 at turns 0–1. The next
+experiment must rebalance early, nonterminal history signal and measure
+exact action conditioning; extending the same r1 objective is not enough.
+
 ## Installation
 
 ```bash

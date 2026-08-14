@@ -450,6 +450,36 @@ is not ready for use. The complete evidence is in
 [`reports/r1_valid347_sweep.json`](../reports/r1_valid347_sweep.json); the test
 split remained locked and was not used for checkpoint selection.
 
+An offline audit then bound all 8,192 chat rows to their provenance,
+independently replayed all 3,373 unique candidate states, verified 68,841
+episode-lineage links against the frozen train split, and reconstructed all
+12 validation traces. The package was heavily skewed toward easy late
+states: 5,784 rows (70.6%) had one candidate left, while only 503 (6.1%)
+were at turns 0–1 and only 786 (9.6%) had at least five candidates. At the
+first post-opener state, 345/347 validation occurrences were train-seen, but
+step 400 matched the stored teacher action on only 1/345 and step 1,200 on
+80/345. This isolates inadequate history conditioning and early-state
+weighting from simple unseen-state distribution shift.
+
+Reproduce the read-only audit without loading a model or generating new
+outputs:
+
+```bash
+python scripts/audit_r1_conditioning.py \
+  --preflight-report reports/r1_train_preflight.json \
+  --package-dir artifacts/datasets/classic_sft_r1_dagger \
+  --sweep-report reports/r1_valid347_sweep.json \
+  --solutions data/classic/solutions.txt \
+  --guesses data/classic/allowed_guesses.txt \
+  --dataset-manifest data/classic_sft_v1/manifest.json \
+  --output reports/r1_conditioning_audit.json
+```
+
+The audit never opens `test.jsonl`. Its result rules out simply extending
+the same r1 run: r2 must increase early/nonterminal coverage, preserve
+history-sensitive contrast, and gate on exact teacher-action agreement and
+closed-loop behavior rather than token loss.
+
 ## Future Enhancements
 
 - [ ] Streaming data generation for very large word lists
