@@ -320,6 +320,34 @@ masked-target streams across arms before causal training.
 python3 scripts/build_r2_history_contrast_dataset.py
 ```
 
+The matched r2 experiment continues both arms from the exact r1 step-1,200
+adapter with fresh AdamW state. Each arm runs 400 updates at `1e-5`, saving
+every 100 updates and sampling validation loss at MLX-LM's configured
+100-iteration cadence. The joint launch gate binds both package and adapter
+identities, inspects the installed MLX-LM 0.31.1 source, runs its own
+`ChatDataset.process` path, and proves identical batch indices and assistant
+target tokens before either arm starts. Each training child repeats the
+attestation immediately before MLX-LM loads a private, byte-verified, read-only
+snapshot containing only the pinned model, resume weights, and train/validation
+files. The evidence report records the snapshot identity plus per-arm
+completion, return code, and output hashes:
+
+```bash
+python3 scripts/preflight_r2_history_ablation.py \
+  --contrast-config configs/lfm2_350m_qlora_r2_history_contrast.yaml \
+  --control-config configs/lfm2_350m_qlora_r2_anchor_control.yaml \
+  --model-path /path/to/pinned/LFM2.5-350M-MLX-4bit/snapshot \
+  --output reports/r2_history_ablation_preflight.json \
+  --launch
+```
+
+Under the pinned seed-42 schedule, 400 eight-row batches expose 3,200 unique
+rows per arm, including 804 treatment-variant/control-variant slots; 896 rows
+remain outside this intentionally matched partial epoch. This is a controlled
+history-conditioning experiment, not a promotion claim: the r1 checkpoint
+failed frozen closed-loop validation, and r2 promotion still depends on the
+same full 347-target validation gate with the test split locked.
+
 ```bash
 python scripts/build_mixed_dataset.py \
   --solutions data/classic/solutions.txt \

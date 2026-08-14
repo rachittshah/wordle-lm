@@ -448,6 +448,46 @@ streams across arms before causal training.
 python3 scripts/build_r2_history_contrast_dataset.py
 ```
 
+Both r2 arms resume the exact selected r1 step-1,200 LoRA weights, but MLX-LM
+constructs a fresh AdamW optimizer after loading those weights. The two
+400-update configs are identical except for their dataset and adapter-output
+paths. They use seed 42, batch size 8, prompt masking, a 256-token limit, and
+`1e-5` learning rate, with validation-loss health checks and checkpoints every
+100 configured iterations. MLX-LM measures validation before updates 0, 99,
+199, 299, and 399, while checkpoint files bind updates 100, 200, 300, and 400.
+
+The only canonical launch path is the joint preflight:
+
+```bash
+python3 scripts/preflight_r2_history_ablation.py \
+  --contrast-config configs/lfm2_350m_qlora_r2_history_contrast.yaml \
+  --control-config configs/lfm2_350m_qlora_r2_anchor_control.yaml \
+  --model-path /path/to/pinned/LFM2.5-350M-MLX-4bit/snapshot \
+  --output reports/r2_history_ablation_preflight.json \
+  --launch
+```
+
+The gate hashes the installed MLX-LM implementation, proves resume weights
+load before fresh optimizer construction, and reconstructs the exact stable
+length-sort and NumPy batch permutation. The seed-42 schedule consumes 400 of
+512 full eight-row batches: 3,200 unique rows, including 804 aligned
+treatment/control variant slots, with 896 rows intentionally unexposed. It
+also runs MLX-LM's own chat processing to reject truncation, unmasked prompts,
+empty supervision, or any assistant-suffix mismatch between arms. Frozen
+validation has 150 full batches plus six dropped rows; each configured loss
+check samples 25 batches (200 rows). Loss is only a run-health signal. All
+saved checkpoints still require full 347-target raw-history closed-loop
+validation, and the test split remains locked.
+
+The parent launcher copies the fully attested model, resume weights, and both
+train/validation arms into one private, byte-verified, read-only snapshot with
+an exact inventory and no `test.jsonl`. Each child repeats the commit, config,
+package, checkpoint, model, runtime, and test-lock checks, rehashes that
+snapshot, and then makes MLX-LM load only the snapshot paths. The durable report
+transitions through ready, running, failed, or completed states and records the
+snapshot identity, each child's return code, and exact adapter-output hashes,
+so a partial two-arm run cannot look like a completed launch.
+
 The primary r1 experiment starts a fresh adapter from the 4-bit base using
 `configs/lfm2_350m_qlora_r1_dagger.yaml`. This avoids treating r0's repeat
 attractor as a useful initialization. Validation loss is monitored during

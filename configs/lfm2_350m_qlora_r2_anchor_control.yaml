@@ -1,0 +1,45 @@
+# Matched r2 anchor-control arm for mlx-lm 0.31.1.
+#
+# Continue from the exact selected r1 step-1,200 checkpoint with a fresh
+# optimizer. The paired dataset replays each repeat anchor in the
+# treatment-variant slot; every optimization and reporting setting is matched
+# to the contrast arm.
+
+model: "LiquidAI/LFM2.5-350M-MLX-4bit"
+
+train: true
+test: false
+fine_tune_type: lora
+optimizer: adamw
+
+data: "artifacts/datasets/classic_sft_r2_history_ablation/anchor_control"
+adapter_path: "artifacts/adapters/lfm2_350m_qlora_r2_anchor_control"
+resume_adapter_file: "artifacts/checkpoints/lfm2_350m_qlora_r1_step_1200/adapters.safetensors"
+
+num_layers: -1
+lora_parameters:
+  rank: 16
+  dropout: 0.05
+  scale: 16
+
+optimizer_config:
+  adamw:
+    weight_decay: 0.01
+    bias_correction: true
+
+mask_prompt: true
+max_seq_length: 256
+
+seed: 42
+batch_size: 8
+grad_accumulation_steps: 1
+iters: 400
+learning_rate: 1.0e-5
+lr_schedule: null
+steps_per_report: 10
+steps_per_eval: 100
+val_batches: 25
+save_every: 100
+grad_checkpoint: false
+report_to: null
+project_name: "wordle-lm-r2-history-ablation"
