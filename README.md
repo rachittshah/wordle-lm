@@ -14,23 +14,25 @@ A comprehensive Wordle game implementation with expert policy, trajectory genera
 
 ## Model Readiness
 
-The core engine and expert teacher are implemented; the 350M learned policy
-is not ready for use, and the r1 path has not yet been exercised end to end.
-Teacher-forced loss is a training health signal only. Promotion is decided
-by raw, closed-loop games.
+The core engine and expert teacher are implemented, and the r1 pipeline has
+now been exercised end to end. The 350M learned policy is still not ready for
+use. Teacher-forced loss is a training health signal only; promotion is
+decided by raw, closed-loop games.
 
 | Artifact | Evaluation boundary | Raw closed-loop result | Status |
 |---|---|---|---|
 | Minimax-15 expert | All 2,315 classic targets; exact candidate engine available | 2,315/2,315 solved, mean 3.466, p95 4, max 5, zero invalid | Teacher/reference, not an LM result |
 | Untuned LFM2.5-350M 4-bit | Consumed 348-target test reference; raw-history greedy decoding | 0/348 solved, 100% invalid attempts | Not playable; pretraining reference only |
 | r0 QLoRA checkpoints | Full 347-target validation at steps 100/400/600 | 0/347 solved at every checkpoint; repeat collapse | Failed promotion |
-| r1 train-only DAgger | Data pipeline/config only | Not collected, trained, or evaluated yet | In progress |
+| r1 fresh-base DAgger QLoRA | Full 347-target validation at every 100-step checkpoint from 100 through 1,200 | Best was step 1,200: 3/347 solved, 138 invalid attempts, 782 repeated outputs, 293 games with a repeated valid guess, mean 6.963, p95 7 | Failed promotion |
 
 These rows use different evaluation boundaries, and expert performance is
 not directly comparable with LM-only inference. Expert interventions during
 DAgger collection are never counted as model solves.
 
-An LM checkpoint is promotable only after the full 347-target validation
+The complete r1 checkpoint ranking and gate evidence are recorded in
+[`reports/r1_valid347_sweep.json`](reports/r1_valid347_sweep.json). An LM
+checkpoint is promotable only after the full 347-target validation
 run achieves at least 341 solves, `repeated_output_attempts_count == 0`,
 zero repeated valid guesses, zero invalid attempts, failures-as-7 mean at
 most 3.8, and p95 at most 5 using raw-history, temperature-zero greedy
@@ -280,12 +282,15 @@ evaluated exactly once, as the single pre-training reference baseline
 captured in `reports/lfm2_350m_base_raw.json`; it must not be used for
 checkpoint selection, hyperparameter tuning, or repeated evaluation.
 
-After a successful train-only collection, the r1 builder will materialize an
+The completed train-only r1 collection and builder materialized an
 exact 8,192-record training package: 32 opener examples, 4,064 balanced
 expert non-root examples, and 4,096 train-only DAgger-collected examples. It
 copies only the frozen validation JSONL after byte-hash verification and
-deliberately omits `test.jsonl`. Insufficient capped state capacity fails
-closed rather than changing these quotas.
+deliberately omits `test.jsonl`. The realized DAgger allocation was 1,024
+invalid-rescue, 1,599 repeat-rescue, 1,229 novel-legal disagreement, and 244
+agreement/other records after deterministic capacity redistribution.
+Insufficient total capped state capacity still fails closed rather than
+changing the 4,096-record pool quota.
 
 ```bash
 python scripts/build_mixed_dataset.py \
@@ -312,6 +317,13 @@ the repository is dirty, or the fresh adapter output path already exists.
 `--launch` re-hashes all inputs after atomically writing the evidence report,
 then replaces the preflight process with MLX-LM using only the attested config
 and local model path; this is the canonical launch path.
+
+The canonical r1 run completed all 1,200 training steps and produced a saved
+checkpoint every 100 steps. Every checkpoint then received the same full,
+manifest-verified raw-history validation evaluation (`temp=0`, greedy,
+`max_new_tokens=8`, six turns, no rescue or candidate assistance). Step 1,200
+ranked first with 3/347 solves, but failed every promotion check. The test
+split remained locked throughout training and checkpoint evaluation.
 
 ## Testing
 

@@ -254,6 +254,9 @@ a newly frozen holdout or external profile.
 - Train/val/test splitting with target grouping
 - Raw-history prompt generation
 - Closed-loop game evaluation
+- Train-only DAgger collection and deterministic r1 package construction
+- Fail-closed MLX-LM launch preflight with exact model/data identities
+- Full 12-checkpoint r1 closed-loop validation sweep
 - Comprehensive test suite
 - CLI for all operations
 - Apache 2.0 licensing
@@ -272,6 +275,8 @@ a newly frozen holdout or external profile.
 2. **Performance**: Pure-Python without NumPy scales to ~5k words reasonably
 3. **NumPy Acceleration**: Optional but recommended for larger datasets
 4. **Candidate Display**: Candidate-assisted mode may show long lists (>10 words abbreviated)
+5. **Learned Policy Readiness**: The best r1 checkpoint solved only 3/347
+   validation games and remains dominated by repeated/non-adaptive outputs
 
 ## Usage Examples
 
@@ -425,6 +430,25 @@ python scripts/preflight_r1_training.py \
 The launch flag atomically records the evidence, re-hashes every protected
 input, verifies that the report is the only worktree change, and immediately
 executes MLX-LM with the attested config and local model snapshot.
+
+### r1 Execution Result
+
+The canonical r1 experiment completed end to end. Collection covered all
+1,620 reconstructed train targets and yielded 7,237 expert labels over 3,006
+unique states. The deterministic 8,192-record package contained 4,096 expert
+and 4,096 DAgger records; the frozen 1,206-record validation JSONL was copied
+byte-for-byte, and no test records were read or packaged.
+
+Fresh-base QLoRA training completed all 1,200 steps. Validation loss fell from
+11.417 before training to 1.798 at step 1,200, but loss was used only as a
+health signal. All 12 saved checkpoints (steps 100 through 1,200) were ranked
+using full 347-target, raw-history, greedy closed-loop validation. Step 1,200
+ranked first but solved only 3/347 games, with 138 invalid attempts, 782
+repeated output attempts, repeated valid guesses in 293 games, a
+failures-as-7 mean of 6.963, and p95 of 7. It failed every promotion check and
+is not ready for use. The complete evidence is in
+[`reports/r1_valid347_sweep.json`](../reports/r1_valid347_sweep.json); the test
+split remained locked and was not used for checkpoint selection.
 
 ## Future Enhancements
 
