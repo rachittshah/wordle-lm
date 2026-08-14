@@ -1,0 +1,25 @@
+{
+  "run_id": "r0_600",
+  "status": "launch_failed",
+  "adapter_path": "artifacts/adapters/lfm2_350m_qlora_r0_600",
+  "log_path": "artifacts/logs/lfm2_350m_qlora_r0_600.log",
+  "config": "configs/lfm2_350m_qlora.yaml",
+  "failure_reason": "terminated_before_first_training_update",
+  "detail": "The run was launched detached from the controlling agent session and was killed after completing only the initial pre-training validation pass (Iter 1: Val loss 11.401). No training-loop optimizer update occurred before termination, so no adapter weight checkpoint was ever produced.",
+  "trainable_parameters_reported": "5.997M/354.484M (1.692%)",
+  "checkpoints_saved": [],
+  "adapter_weights_present": false,
+  "adapter_config_present": true,
+  "resumed": false,
+  "resume_action_taken": "none - resume_adapter_file was not set and this run is not being resumed",
+  "artifact_disposition": {
+    "directory": "preserved, not deleted or overwritten",
+    "log": "preserved, not deleted or overwritten",
+    "labeling": "left as-is; not mislabeled as a completed or partial training result"
+  },
+  "replacement_run_id": "r0_600_v2",
+  "replacement_adapter_path": "artifacts/adapters/lfm2_350m_qlora_r0_600_v2",
+  "replacement_log_path": "artifacts/logs/lfm2_350m_qlora_r0_600_v2.log",
+  "replacement_launch_mode": "foreground/attached, run to completion",
+  "report_generated_utc": "2026-08-14T06:36:23Z"
+}

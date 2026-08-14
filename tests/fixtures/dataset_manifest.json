@@ -1,0 +1,27 @@
+{
+  "seed": 42,
+  "train_ratio": 0.6,
+  "val_ratio": 0.2,
+  "test_ratio": 0.2,
+  "lexicon_manifest": {
+    "solutions_count": 5,
+    "guesses_count": 20,
+    "solutions_sha256": "11f3a8c2d148d7f233d186d59c080bc9dd4f41a4b14d7d6677052c54dec50baf",
+    "guesses_sha256": "739dedc4c86fa05c4d59023e0dc7367b9253894225980977fdbf8fa27409518e",
+    "lexicon_sha256": "43e36b415e0759745e7368965d45279f1195ab0932bce9e243e324c0a9cbece2"
+  },
+  "splits": {
+    "train": {
+      "target_count": 3,
+      "targets_sha256": "2cfbd67deddf2fed34ea9683279513fae37cd136dd69e211e17e5fa261103c2e"
+    },
+    "valid": {
+      "target_count": 1,
+      "targets_sha256": "685ee53b55aa432dc84736bff82a5ac5c8aaf1a7c8c4e62699bf040764bcd364"
+    },
+    "test": {
+      "target_count": 1,
+      "targets_sha256": "bea359bea8f7d88ecff298e31876c7206ca36df3e5344293020ea745f9577378"
+    }
+  }
+}

@@ -1,0 +1,88 @@
+# QLoRA fine-tuning config for mlx-lm 0.31.1 (`mlx_lm.lora -c configs/lfm2_350m_qlora.yaml --train`).
+#
+# Target model is the pre-quantized (4-bit) LiquidAI/LFM2.5-350M-MLX-4bit
+# checkpoint, so ordinary LoRA adapters on top of it are QLoRA in effect
+# (quantized base weights + full-precision low-rank adapters). The repo id
+# below (rather than a local cache path) is used so this config is portable
+# across machines; point --model at the exact local snapshot directory on
+# the command line to force fully offline/no-network runs.
+#
+# IMPORTANT: every hyperparameter below (iters, learning_rate, batch_size,
+# steps_per_eval, save_every, lora_parameters) is an *initial experiment*
+# setting, not a tuned result. They were chosen to be sane defaults for a
+# ~350M 4-bit model on a small (5.6k-example) dataset and are expected to
+# be revised after inspecting eval loss / closed-loop solve-rate curves.
+
+model: "LiquidAI/LFM2.5-350M-MLX-4bit"
+
+train: true
+fine_tune_type: lora
+optimizer: adamw
+
+data: "data/classic_sft_v1"
+adapter_path: "artifacts/adapters/lfm2_350m_qlora"
+
+# Fine-tune all decoder layers (there are 16 in this model), not a subset.
+num_layers: -1
+
+# NOTE (mlx-lm 0.31.1): `scale` here is an absolute multiplier applied to
+# the LoRA update (output += scale * B(A(x))), NOT the conventional
+# PEFT-style alpha/r ratio. Do not read this as "alpha=16, effective
+# scale=alpha/rank"; mlx-lm applies `scale` directly and unscaled by rank.
+lora_parameters:
+  rank: 16
+  dropout: 0.05
+  scale: 16
+
+# mlx AdamW already defaults weight_decay=0.01; we pin it here for
+# reproducibility across mlx-lm versions rather than relying on the
+# built-in default. bias_correction=true is the behavior actually changed
+# from mlx AdamW's false default.
+optimizer_config:
+  adamw:
+    weight_decay: 0.01
+    bias_correction: true
+
+mask_prompt: true
+
+# max_seq_length is chosen from scripts/analyze_dataset.py's measured
+# full-sequence token stats over data/classic_sft_v1 (reports/
+# classic_sft_v1_stats.json): raw-history Wordle prompts/completions are
+# short (short system prompt + up to a handful of "Turn N: guess -> fdbk"
+# lines + a 5-letter completion), so 256 comfortably covers the observed
+# p95/max with headroom while avoiding wasted compute on padding. Revisit
+# this value if analyze_dataset.py reports truncation at 256 for this split.
+max_seq_length: 256
+
+seed: 42
+
+# Initial experiment schedule: small dataset (5622 train examples), so a
+# modest number of iterations with frequent eval/save checkpoints to
+# monitor for over/under-fitting.
+#
+# NOTE: `iters` counts training-loop microbatches of size `batch_size`,
+# not epochs or full-dataset passes; 600 iters * batch_size 8 = 4800
+# examples seen (< 1 epoch over the 5622-example train split). It equals
+# optimizer updates only because grad_accumulation_steps defaults to 1
+# (mlx_lm 0.31.1); with grad_accumulation_steps > 1, iters would count
+# microbatches per optimizer step, not optimizer steps themselves.
+batch_size: 8
+iters: 600
+learning_rate: 1.0e-4
+steps_per_report: 10
+steps_per_eval: 50
+val_batches: 25
+save_every: 100
+grad_checkpoint: false
+
+# resume_adapter_file (if set on the CLI/config for a follow-up run) is a
+# weights-only warm start: it loads adapter weights into a freshly
+# initialized optimizer state, it does NOT resume optimizer
+# momentum/step-count or the LR schedule from the prior run.
+#
+# Numbered checkpoints saved by `save_every` (e.g.
+# artifacts/adapters/lfm2_350m_qlora/0000100_adapters.safetensors) are not
+# directly loadable by mlx_lm.load()/mlx_lm.generate(): that adapter_path
+# directory also needs an adapter_config.json present, and the specific
+# numbered weight file you want to select must be copied/renamed to
+# adapters.safetensors (the filename mlx-lm looks for) before loading.

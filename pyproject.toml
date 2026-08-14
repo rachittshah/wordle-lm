@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=45", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wordle-lm"
+version = "0.1.0"
+description = "Wordle game implementation with language model support"
+requires-python = ">=3.11"
+
+[project.optional-dependencies]
+dev = ["pytest"]
+# Pinned exactly; not installed by default and not required to run the
+# test suite (mlx_lm is imported lazily only when constructing a real,
+# non-fake MlxWordlePolicy backend). Install explicitly to train/evaluate
+# with the real MLX backend: pip install -e ".[training]"
+training = ["mlx-lm==0.31.1"]

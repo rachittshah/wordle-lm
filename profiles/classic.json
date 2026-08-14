@@ -1,0 +1,30 @@
+{
+  "name": "classic",
+  "description": "Classic Wordle lexicons from MIT-licensed alex1770/wordle repository",
+  "source": {
+    "repository": "https://github.com/alex1770/wordle",
+    "commit": "8fd3f1bdf884ff6757c24ad1227dc561fab7787d",
+    "license": "MIT",
+    "license_url": "https://raw.githubusercontent.com/alex1770/wordle/main/LICENSE"
+  },
+  "lexicons": {
+    "allowed_guesses": {
+      "description": "12,972 allowed guess words",
+      "path": "data/classic/allowed_guesses.txt",
+      "source_file": "wordlist_orig_all",
+      "source_hash": "fb66d9b47e0dad70e7c6c886cf76a6f453af3aa75003dcfa129c8326938e7c66",
+      "normalized_hash": "feacc549249b5dcb43e2799fbbcda14ebc33d55904fb15d043779104e60c1579",
+      "count": 12972
+    },
+    "solutions": {
+      "description": "2,315 hidden solution words (subset of allowed_guesses)",
+      "path": "data/classic/solutions.txt",
+      "source_file": "wordlist_orig_hidden",
+      "source_hash": "f40e47975cf360ff9febe7d49c8e285054d8fa3fb9644cea575922060951d6ee",
+      "normalized_hash": "f40e47975cf360ff9febe7d49c8e285054d8fa3fb9644cea575922060951d6ee",
+      "count": 2315
+    }
+  },
+  "notes": "This is the classic Wordle lexicon as distributed by alex1770/wordle. All solutions are guaranteed to be in the allowed_guesses set. Words are normalized to lowercase, sorted, and deduplicated.",
+  "fetch_command": "python3 scripts/fetch_classic_lexicon.py"
+}

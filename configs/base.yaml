@@ -1,0 +1,50 @@
+# Base configuration for Wordle LM training pipeline
+
+lexicon:
+  # Path to solutions (valid targets) word list
+  solutions: "tests/fixtures/solutions.txt"
+  # Path to allowed guesses word list
+  guesses: "tests/fixtures/allowed_guesses.txt"
+
+data:
+  # Output directory for generated trajectories and splits
+  output_dir: "data"
+  # Trajectory output file
+  trajectories_file: "data/trajectories.jsonl"
+
+split:
+  # Target-grouped train/val/test split ratios
+  train_ratio: 0.7
+  val_ratio: 0.15
+  test_ratio: 0.15
+  # Random seed for reproducible splits
+  seed: 42
+
+expert:
+  # Expert policy configuration
+  # Use NumPy backend if available (faster)
+  use_numpy: true
+  # Maximum turns per game
+  max_turns: 6
+  # Heuristic objective switch (NOT an optimal/exhaustive search): when the
+  # number of remaining candidates is <= endgame_threshold, the policy
+  # switches from the entropy-first objective to an entropy + late-game
+  # minimax heuristic that ranks guesses by smallest worst-case feedback
+  # bucket first, then smallest expected survivors, then highest entropy,
+  # then candidate preference, then ascending word. Set to 0 or null to
+  # disable the switch and always use the entropy-first objective.
+  endgame_threshold: 15
+
+evaluation:
+  # Metrics output file
+  metrics_file: "metrics.json"
+  # Quality check thresholds
+  max_invalid_feedback_rate: 0.0
+  max_repeated_guess_rate: 0.0
+  max_inconsistency_rate: 0.0
+
+prompt:
+  # Prompt building mode: 'raw-history' or 'candidate-assisted'
+  mode: "raw-history"
+  # Include "Next guess:" marker in prompts
+  include_next: false

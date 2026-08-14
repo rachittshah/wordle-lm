@@ -1,0 +1,73 @@
+{
+  "timestamp": "2026-08-14T05:12:17Z",
+  "environment": {
+    "python_version": "3.14.3 (main, Feb  3 2026, 15:32:20) [Clang 17.0.0 (clang-1700.6.3.2)]",
+    "numpy_version": "2.4.3",
+    "platform": "macOS-26.6.1-arm64-arm-64bit-Mach-O"
+  },
+  "policy": {
+    "objective": "greedy entropy teacher: maximizes expected information gain per guess (Shannon entropy of the feedback-pattern distribution over remaining candidates), tie-broken by expected survivors, worst-case bucket size, candidate-membership preference, then lexical order. Not claimed optimal.",
+    "max_turns": 6
+  },
+  "lexicon_manifest": {
+    "solutions_count": 2315,
+    "guesses_count": 12972,
+    "solutions_sha256": "7a5d1f1fa08fe4d676afffaf33a9c849db26d56321ee70be7fe1bcade4397003",
+    "guesses_sha256": "cbb6637f9250d224b9ced11a6b56ff1a36ad727e4e4616c7f4db7227b921be50",
+    "lexicon_sha256": "6386d84f41b71e379d39553243fe885acc3ccbbb1abcba1b13b5887c83d14eb8"
+  },
+  "matrix": {
+    "cache_path": "cache/classic_patterns.json",
+    "loaded_from_cache": true,
+    "built_fresh": false,
+    "use_numpy": true,
+    "lexicon_hash": "68428960d66e26ae12978d2afcb299625b812d1d6280bc50ed76ef2a06d818ec",
+    "num_guesses": 12972,
+    "num_solutions": 2315,
+    "shape": [
+      12972,
+      2315
+    ]
+  },
+  "timing": {
+    "matrix_build_or_load_seconds": 0.023303041998588014,
+    "gameplay_seconds": 65.77879737500189,
+    "total_seconds": 65.80210041700047
+  },
+  "first_guess": "soare",
+  "metrics": {
+    "total_games": 2315,
+    "solved": 2315,
+    "unsolved": 0,
+    "solve_rate": 1.0,
+    "mean_turns": 3.464794816414687,
+    "median_turns": 3,
+    "p95_turns": 4.0,
+    "max_turns": 6,
+    "min_turns": 2,
+    "solved_mean_turns": 3.464794816414687,
+    "solved_median_turns": 3,
+    "solved_p95_turns": 4.0,
+    "solved_max_turns": 6,
+    "solved_min_turns": 2,
+    "turn_distribution": {
+      "2": 44,
+      "3": 1216,
+      "4": 991,
+      "5": 63,
+      "6": 1
+    },
+    "mean_turns_all": 3.464794816414687,
+    "invalid_feedback_rate": 0.0,
+    "invalid_format_rate": 0.0,
+    "invalid_lexicon_rate": 0.0,
+    "invalid_type_rate": 0.0,
+    "invalid_attempt_rate": 0.0,
+    "repeated_guess_rate": 0.0,
+    "repeated_attempt_rate": 0.0,
+    "candidate_consistency_rate": 0.0,
+    "feedback_integrity_rate": 1.0,
+    "candidate_guess_rate": 0.372646802144371
+  },
+  "failures": []
+}

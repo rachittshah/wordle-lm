@@ -1,0 +1,384 @@
+# Wordle LM Training Strategy
+
+## Overview
+
+This document describes the training pipeline for language models to play Wordle, including data generation, mode selection, leakage boundaries, and current status.
+
+## Prompt Modes
+
+### Raw-History Mode (Recommended)
+
+The canonical mode for LM training. Prompts contain only pure game history without revealing the target word.
+
+**Format:**
+```
+# Wordle Game
+
+Turn 1: abbey -> BYBBB
+Turn 2: speed -> GGGGG
+```
+
+**Characteristics:**
+- No information about target word
+- Pure constraint satisfaction problem
+- Models must deduce remaining candidates from feedback patterns
+- Generalizes to any word list
+
+**Advantages:**
+- No accidental target leakage
+- Realistic Wordle solving
+- Separates guess quality from word list specifics
+- Better for transfer learning
+
+### Candidate-Assisted Mode
+
+Alternative mode providing remaining valid candidates. Used for analysis and auxiliary training.
+
+**Format:**
+```
+# Wordle Game
+
+Turn 1: abbey -> BYBBB
+
+Remaining candidates (234): eerie, speed, vivid, civic, robot, ...
+```
+
+**Characteristics:**
+- Includes enumerated remaining solutions
+- Makes next-guess prediction simpler
+- Useful for auxiliary objectives or structured prediction
+
+**Disadvantages:**
+- Requires word list at inference time
+- Candidate list can be very long
+- Not suitable for real-time Wordle bots
+
+## Data Leakage Boundaries
+
+### Target Word Isolation
+
+The hidden target word is **never** included in prompts, even indirectly:
+- No mention of target word name
+- No character hints specific to target
+- Feedback patterns alone determine constraints
+
+### Split Integrity (Target-Grouped)
+
+Train/validation/test splits are created at the **target word level**:
+- All trajectories/episodes for a given hidden target word go to the same split
+- No hidden target word appears in multiple splits
+- This prevents **hidden-target episode overlap**: no episode in val/test has
+  a hidden target that was also a hidden target in train
+
+This is a narrower guarantee than "no overlap of any kind." It is
+**expected and unavoidable**, not a bug, that:
+- **Partially observed prompt/state overlap** occurs: the same early-turn
+  guess/feedback history (e.g. `Turn 1: soare -> BBBBB`) can appear as a
+  prefix in episodes across different splits, since it says nothing about
+  which split's hidden target produced it.
+- **Completion-vocabulary overlap** occurs: the guess vocabulary and the
+  solution vocabulary overlap by design in Wordle, so a word used as a
+  guess completion in one split's episodes can also be the hidden target
+  word of an episode in another split. Heldout target spellings are **not**
+  guaranteed to be absent as guess/completion tokens elsewhere in the data;
+  only their role as a *hidden target being solved for* is split-isolated.
+
+**Example:**
+```
+Train targets: {abbey, alice, allow, angel, ...} (70%)
+Val targets: {amber, apple, apply, arise, ...} (15%)
+Test targets: {armor, arrow, artist, bacon, ...} (15%)
+```
+
+### Prompt/Completion Structure
+
+- **Prompt**: Game history (guesses + feedbacks) - never includes target
+- **Completion**: Next guess word to make (always a valid 5-letter word from allowed_guesses)
+
+## Duplicate Handling
+
+### Across Splits
+No duplicates allowed between train/val/test **as hidden targets**:
+- If a word is used as a hidden target in training data, it is not used as
+  a hidden target in validation/test
+- This does not remove prompt/state or completion-vocabulary overlap (see
+  Split Integrity above); it isolates only the hidden-target label
+- Ensures honest evaluation metrics with respect to hidden-target identity
+
+### Within Splits
+Duplicates allowed within a split:
+- Same target word may appear multiple times in same trajectory trajectory
+- Different guesses lead to different feedback patterns
+- Each trajectory is a valid training example
+
+## Implementation Details
+
+### Data Generation Pipeline
+
+1. **Lexicon Loading**: Load solutions (targets) and allowed guesses
+2. **Expert Policy Instantiation**: Create deterministic solver
+3. **Trajectory Generation**: Run expert policy for each solution
+   - Records all guesses and feedbacks
+   - Builds raw-history prompt (no target)
+   - Determines next action (completion)
+4. **Train/Val/Test Split**: Group by target, assign deterministically
+5. **Serialization**: Save as JSONL with manifest
+
+### Expert Policy
+
+The expert policy is a deterministic single-ply heuristic, not an
+optimal/exhaustive search. Above `endgame_threshold` remaining candidates
+(default 15), it scores guesses by:
+1. **Entropy**: Information gain from pattern distribution
+2. **Expected Survivors**: Sum of squared bucket sizes / candidate count
+3. **Worst Bucket Size**: Size of the largest feedback-pattern bucket
+4. **Candidate Preference**: Prioritize words that are valid solutions
+5. **Lexical Tie-Break**: Alphabetical order for determinism
+
+At or below `endgame_threshold` remaining candidates, it switches to an
+**entropy + late-game-minimax heuristic** — still a one-ply heuristic, not
+a proof of turn-optimal play — that reorders the same signals to prioritize
+bounding the worst case:
+1. **Smallest Worst Bucket Size**
+2. **Smallest Expected Survivors**
+3. **Highest Entropy**
+4. **Candidate Preference**
+5. **Lexical Tie-Break**
+
+`endgame_threshold` is configurable (`configs/base.yaml: expert.endgame_threshold`,
+CLI `--endgame-threshold`, or the `ExpertPolicy(endgame_threshold=...)`
+constructor argument); pass `None`/`0` to disable the switch entirely.
+
+This ensures:
+- Deterministic, reproducible trajectories
+- High quality training data
+- Realistic Wordle gameplay
+- No randomness that might leak information
+
+### Decision Example Format
+
+Decision examples are training instances that predict the next guess given current game state:
+
+```json
+{
+  "target": "eerie",
+  "episode_id": "eerie",
+  "turn": 0,
+  "state_hash": "<sha256 of the canonical versioned state payload>",
+  "raw_prompt": "# Wordle Game\n\n",
+  "raw_completion": "vivid",
+  "prompt_mode": "raw-history"
+}
+```
+
+- **target**: Hidden solution word (for audit only, never in prompts)
+- **episode_id**: Unique trajectory identifier
+- **turn**: Turn number (0-indexed)
+- **state_hash**: SHA-256 of `wordle_lm.data.build_state_payload(guesses, feedbacks, prompt_mode)`
+  — a versioned, canonical JSON object containing `schema_version`
+  (`wordle_lm.data.STATE_SCHEMA_VERSION`), the explicit `prompt_mode`, the
+  SHA-256 of the exact `SYSTEM_PROMPT` in effect, and the ordered full
+  `guesses`/`feedbacks` lists. Two states only share a `state_hash` if all
+  of those match exactly; `compute_state_hash` fails closed if
+  `guesses`/`feedbacks` differ in length or contain malformed entries.
+- **raw_prompt**: Game history (turns 0 through turn-1)
+- **raw_completion**: Expert's next guess choice
+- **prompt_mode**: Explicit; defaults to `"raw-history"` everywhere in this
+  codebase (`wordle_lm.data.DEFAULT_PROMPT_MODE`). `"candidate-assisted"`
+  produces a different `state_hash` for the same guess/feedback history.
+
+### DAgger Collection: Aggregated States and Episode Outcomes
+
+DAgger-collected training states (`aggregate_training_examples`) are keyed
+by `state_hash` alone (not `(state_hash, teacher_action)`): since
+`state_hash` is now a canonical hash of the full ordered history, any two
+occurrences sharing one MUST agree on prompt, prompt_mode, turn, guesses,
+feedbacks, candidate identity (`candidate_sha256`/`candidate_count`), and
+`teacher_action` — any mismatch is raised as a hash-collision-grade
+integrity failure rather than silently disambiguated. Each aggregated entry
+also carries `episodes`, `behavior_counts`, `raw_proposal_counts`,
+`executed_action_counts`, `executed_source_counts`, and
+`student_expert_agree`/`student_expert_disagree` counters.
+
+Per-episode and manifest outcomes never use a bare `solved`/`solved_count`
+field. Episodes report `intervention_solved` (expert had to rescue at least
+once during a solve), `rescue_free_solved` (solved with zero rescues),
+`had_rescue`, `rescue_count`, `terminal_action`/`terminal_action_source`,
+`intervention_turns`, and `raw_counterfactual_solve` (either
+`"unobservable_after_intervention"` when a rescue occurred — we do not
+claim to know what the student would have done had it not been
+intervened on — or `"not_applicable_no_intervention"` when it never was).
+The collection manifest's `episode_outcomes` aggregates these same honest
+fields (`rescue_free_solved`, `intervention_solved`, `games_with_rescue`,
+`total_rescue_count`, `unsolved`).
+
+## Checkpoint Selection and Test-Split Locking
+
+Checkpoint selection (choosing among `save_every` checkpoints by eval loss
+or closed-loop solve rate) uses the **validation** split exclusively.
+DAgger-style recovery-data collection is a **train-only** operation:
+`scripts/collect_dagger.py` and `scripts/build_mixed_dataset.py` reconstruct
+and roll out against the frozen **train** split only, and never read or
+label validation/test states. Validation is used only for evaluation and
+checkpoint/hyperparameter selection between DAgger rounds, never as a
+source of new training states. The **test** split is locked: it is
+evaluated exactly once, as the single pre-training reference baseline
+recorded in `reports/lfm2_350m_base_raw.json`, and must never be used to
+pick checkpoints, tune hyperparameters, or drive iterative training
+decisions.
+
+## Quality Assurance
+
+### Validation Checks
+
+1. **Feedback Validity**: All feedbacks are valid (B/Y/G only)
+2. **Constraint Consistency**: Feedbacks match guesses against targets
+3. **No Repeated Guesses**: Each trajectory has unique guesses
+4. **Solved Verification**: Terminal feedback is GGGGG if solved
+5. **Target Isolation**: Target word never appears in prompts
+
+### Metrics Computed
+
+- **Solve Rate**: Fraction of targets solved within 6 turns
+- **Turn Distribution**: Histogram of solving turns
+- **Mean/Median/p95/Max Turns**: Statistics for solved targets
+- **Failure Analysis**: Targets that couldn't be solved
+- **Quality Rates**: Invalid feedback, repeated guesses, inconsistencies
+
+## Current Status
+
+### Implemented ✓
+
+- Core game logic (scoring, pattern encoding)
+- Lexicon management with word validation
+- Expert policy with entropy-based selection
+- Deterministic trajectory generation
+- Train/val/test splitting with target grouping
+- Raw-history prompt generation
+- Closed-loop game evaluation
+- Comprehensive test suite
+- CLI for all operations
+- Apache 2.0 licensing
+
+### Data Integrity Features ✓
+
+- SHA-256 hashes for lexicon components (solutions, guesses)
+- Separate hashes for each split (integrity verification)
+- Manifest format with complete metadata
+- Deterministic sorting (reproducible outputs)
+- Lexicon hash validation when loading cached patterns
+
+### Known Limitations
+
+1. **Lexicon Size**: Currently tested on small word lists (<10k words)
+2. **Performance**: Pure-Python without NumPy scales to ~5k words reasonably
+3. **NumPy Acceleration**: Optional but recommended for larger datasets
+4. **Candidate Display**: Candidate-assisted mode may show long lists (>10 words abbreviated)
+
+## Usage Examples
+
+### Generate Clean Training Data
+
+```bash
+# Generate expert trajectories (no target in prompts)
+python -m wordle_lm.cli generate \
+  --solutions solutions.txt \
+  --guesses guesses.txt \
+  --output trajectories.jsonl
+
+# Create splits with no target overlap
+python -m wordle_lm.cli split \
+  --solutions solutions.txt \
+  --guesses guesses.txt \
+  --output-dir data/splits \
+  --seed 42
+```
+
+### Evaluate Quality
+
+```bash
+# Run expert policy on all targets, compute metrics
+python -m wordle_lm.cli eval-expert \
+  --solutions solutions.txt \
+  --guesses guesses.txt \
+  --output metrics.json
+```
+
+### Collect TRAIN-ONLY DAgger Recovery Data
+
+`scripts/collect_dagger.py` runs closed-loop rollouts against the **train**
+split reconstructed from `--dataset-manifest`'s seed/train_ratio/val_ratio
+(via `wordle_lm.provenance.reconstruct_and_validate_train_targets`),
+emitting one positive expert label at every observed state and executing
+novel legal student actions off-policy while rescuing invalid/repeated
+outputs via the expert (never counted as raw student behavior). It never
+reads validation/test targets: `--dataset-manifest` is required (not
+optional), its lexicon/split hashes and pairwise disjointness are verified
+against the current lexicon before any rollout runs, and collection uses
+exactly the reconstructed train split — a `--targets-file` is an optional
+*extra* equality check, never a way to choose or narrow the collected set.
+Use `scripts/export_train_targets.py` to materialize that reconstructed
+train list to a file for inspection.
+
+```bash
+python scripts/export_train_targets.py \
+  --solutions data/classic/solutions.txt \
+  --guesses data/classic/allowed_guesses.txt \
+  --dataset-manifest data/classic_sft_v1/manifest.json \
+  --output artifacts/dagger/train_targets.txt
+
+python scripts/collect_dagger.py \
+  --solutions data/classic/solutions.txt \
+  --guesses data/classic/allowed_guesses.txt \
+  --dataset-manifest data/classic_sft_v1/manifest.json \
+  --source-split train \
+  --student expert-mirror \
+  --output artifacts/dagger/states.jsonl \
+  --episodes-output artifacts/dagger/episodes.jsonl \
+  --manifest-output artifacts/dagger/manifest.json
+```
+
+For a real model student, collection must use greedy decoding
+(`--temp 0.0`, enforced) so runs are reproducible:
+
+```bash
+# One-target smoke test of the real four-argument model-student path
+# (NOT executed as part of this pass; run manually before trusting it).
+python scripts/collect_dagger.py \
+  --solutions data/classic/solutions.txt \
+  --guesses data/classic/allowed_guesses.txt \
+  --dataset-manifest data/classic_sft_v1/manifest.json \
+  --source-split train \
+  --student model \
+  --model-path <local-mlx-model-dir> \
+  --adapter-path artifacts/checkpoints/lfm2_350m_qlora_r0_step_600 \
+  --temp 0.0 \
+  --max-turns 1 \
+  --output /tmp/dagger_smoke_states.jsonl \
+  --episodes-output /tmp/dagger_smoke_episodes.jsonl \
+  --manifest-output /tmp/dagger_smoke_manifest.json
+```
+
+`scripts/build_mixed_dataset.py` then combines that unique DAgger state pool
+(used in full; ~50% of the corpus by default) with the original expert
+non-root decisions (~40%) and root/mechanics examples (~10%, capped via
+`--max-root-item-repeats` to avoid a root-label monoculture) into a single
+deterministic, mlx_lm-compatible chat-SFT JSONL, writing all provenance and
+occurrence metadata to a separate provenance JSONL + manifest rather than
+into the chat records themselves.
+
+## Future Enhancements
+
+- [ ] Streaming data generation for very large word lists
+- [ ] Parallel trajectory generation
+- [ ] Candidate compression (show only representative examples)
+- [ ] Score distribution analysis
+- [ ] Failure mode analysis and categorization
+- [ ] LM fine-tuning examples
+- [ ] Interactive solver demo
+
+## References
+
+- Wordle game rules: https://www.nytimes.com/games/wordle
+- Information theory for game solving: Shannon entropy, mutual information
+- Decision tree learning: Information gain and entropy splitting

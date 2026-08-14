@@ -1,0 +1,215 @@
+{
+  "data_dir": "data/classic_sft_v1",
+  "model_path": "/Users/rshah/.cache/huggingface/hub/models--LiquidAI--LFM2.5-350M-MLX-4bit/snapshots/8188cd2d54e7a49544853ec017ae21c17f752fc5",
+  "truncation_lengths": [
+    128,
+    256,
+    512
+  ],
+  "splits": {
+    "train": {
+      "record_count": 5622,
+      "full_sequence_tokens": {
+        "min": 174,
+        "mean": 188.31554606901457,
+        "p50": 185.0,
+        "max": 222,
+        "p95": 208.0
+      },
+      "completion_tokens": {
+        "min": 3,
+        "mean": 4.0028459622909995,
+        "p50": 4.0,
+        "max": 5,
+        "p95": 5.0
+      },
+      "truncation_counts": {
+        "128": 5622,
+        "256": 0,
+        "512": 0
+      },
+      "duplicate_prompt_count": 3735,
+      "duplicate_prompt_rate": 0.6643543223052295,
+      "unique_prompt_count": 1887,
+      "unique_label_count": 1833,
+      "label_distribution_top10": [
+        [
+          "soare",
+          1620
+        ],
+        [
+          "clint",
+          284
+        ],
+        [
+          "thilk",
+          90
+        ],
+        [
+          "direr",
+          89
+        ],
+        [
+          "denet",
+          83
+        ],
+        [
+          "culty",
+          63
+        ],
+        [
+          "cloot",
+          61
+        ],
+        [
+          "guilt",
+          54
+        ],
+        [
+          "canal",
+          47
+        ],
+        [
+          "glint",
+          44
+        ]
+      ]
+    },
+    "valid": {
+      "record_count": 1206,
+      "full_sequence_tokens": {
+        "min": 174,
+        "mean": 188.3374792703151,
+        "p50": 185.0,
+        "max": 222,
+        "p95": 208.0
+      },
+      "completion_tokens": {
+        "min": 3,
+        "mean": 3.98424543946932,
+        "p50": 4.0,
+        "max": 5,
+        "p95": 5.0
+      },
+      "truncation_counts": {
+        "128": 1206,
+        "256": 0,
+        "512": 0
+      },
+      "duplicate_prompt_count": 656,
+      "duplicate_prompt_rate": 0.5439469320066335,
+      "unique_prompt_count": 550,
+      "unique_label_count": 527,
+      "label_distribution_top10": [
+        [
+          "soare",
+          347
+        ],
+        [
+          "clint",
+          67
+        ],
+        [
+          "denet",
+          17
+        ],
+        [
+          "thilk",
+          17
+        ],
+        [
+          "direr",
+          14
+        ],
+        [
+          "talar",
+          14
+        ],
+        [
+          "guilt",
+          12
+        ],
+        [
+          "culty",
+          12
+        ],
+        [
+          "canal",
+          11
+        ],
+        [
+          "clink",
+          10
+        ]
+      ]
+    },
+    "test": {
+      "record_count": 1196,
+      "full_sequence_tokens": {
+        "min": 174,
+        "mean": 188.12625418060202,
+        "p50": 185.0,
+        "max": 220,
+        "p95": 208.0
+      },
+      "completion_tokens": {
+        "min": 3,
+        "mean": 3.9849498327759196,
+        "p50": 4.0,
+        "max": 5,
+        "p95": 5.0
+      },
+      "truncation_counts": {
+        "128": 1196,
+        "256": 0,
+        "512": 0
+      },
+      "duplicate_prompt_count": 642,
+      "duplicate_prompt_rate": 0.5367892976588629,
+      "unique_prompt_count": 554,
+      "unique_label_count": 531,
+      "label_distribution_top10": [
+        [
+          "soare",
+          348
+        ],
+        [
+          "clint",
+          66
+        ],
+        [
+          "denet",
+          20
+        ],
+        [
+          "thilk",
+          16
+        ],
+        [
+          "direr",
+          14
+        ],
+        [
+          "guilt",
+          14
+        ],
+        [
+          "cloot",
+          13
+        ],
+        [
+          "culty",
+          12
+        ],
+        [
+          "canal",
+          11
+        ],
+        [
+          "pudic",
+          9
+        ]
+      ]
+    }
+  }
+}

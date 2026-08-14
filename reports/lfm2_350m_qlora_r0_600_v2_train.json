@@ -1,0 +1,188 @@
+{
+  "run_id": "r0_600_v2",
+  "status": "completed",
+  "prior_failed_launch": {
+    "run_id": "r0_600",
+    "report": "reports/lfm2_350m_qlora_r0_600_launch_failed.json",
+    "adapter_path": "artifacts/adapters/lfm2_350m_qlora_r0_600",
+    "log_path": "artifacts/logs/lfm2_350m_qlora_r0_600.log",
+    "outcome": "terminated_before_first_training_update, no adapter weights produced, preserved untouched"
+  },
+  "parent": null,
+  "resumed": false,
+  "smoke_not_reused": true,
+  "launch": {
+    "mode": "foreground/attached",
+    "command": "HF_HUB_OFFLINE=1 mlx_lm.lora -c configs/lfm2_350m_qlora.yaml --train --model /Users/rshah/.cache/huggingface/hub/models--LiquidAI--LFM2.5-350M-MLX-4bit/snapshots/8188cd2d54e7a49544853ec017ae21c17f752fc5 --adapter-path artifacts/adapters/lfm2_350m_qlora_r0_600_v2",
+    "exit_status": 0,
+    "confirmed_no_active_trainer_before_launch": true,
+    "confirmed_no_active_trainer_after_completion": true
+  },
+  "environment": {
+    "mlx_version": "0.31.1",
+    "mlx_lm_version": "0.31.1",
+    "python_location": "/opt/homebrew/lib/python3.14/site-packages",
+    "hf_hub_offline": true
+  },
+  "base_model": {
+    "repo_id": "LiquidAI/LFM2.5-350M-MLX-4bit",
+    "local_snapshot": "/Users/rshah/.cache/huggingface/hub/models--LiquidAI--LFM2.5-350M-MLX-4bit/snapshots/8188cd2d54e7a49544853ec017ae21c17f752fc5",
+    "sha256": {
+      "model.safetensors": "f17b51362f7aa11a8dffafa6f44c625d5d695b2f76122eed11525104810ae809",
+      "config.json": "9a8d76fffac255e7aeba7f154fd493e5b42c55b8bf150cc3478484adec6a98ed"
+    }
+  },
+  "config_file": {
+    "path": "configs/lfm2_350m_qlora.yaml",
+    "sha256": "451638302664fe2359ef4fe990aa7f1990ab148dd505c31395a73fd86314cb5e"
+  },
+  "dataset": {
+    "path": "data/classic_sft_v1",
+    "sha256": {
+      "manifest.json": "9f063035ff71d8d6d212b43130fd589ecdf3e323d8de22599704c406e10e3f59",
+      "train.jsonl": "9c66251bf8bae67f5a62ef125bed82ac99120531016a5519192b809969004543",
+      "valid.jsonl": "1e6c61e5fd69025fdd8e5a01b963dd2a1b7ce947609b211a352a81f45bcfd055",
+      "test.jsonl": "eec2e196a100cc070408b73269350aabf6c34913c8c04081b7447d02108d515e"
+    },
+    "note": "test.jsonl hashed for provenance only; not accessed/loaded/evaluated during this training run"
+  },
+  "effective_hyperparameters": {
+    "model": "/Users/rshah/.cache/huggingface/hub/models--LiquidAI--LFM2.5-350M-MLX-4bit/snapshots/8188cd2d54e7a49544853ec017ae21c17f752fc5",
+    "adapter_path": "artifacts/adapters/lfm2_350m_qlora_r0_600_v2",
+    "train": true,
+    "fine_tune_type": "lora",
+    "optimizer": "adamw",
+    "optimizer_config": { "adamw": { "weight_decay": 0.01, "bias_correction": true } },
+    "data": "data/classic_sft_v1",
+    "num_layers": -1,
+    "lora_parameters": { "rank": 16, "dropout": 0.05, "scale": 16 },
+    "mask_prompt": true,
+    "max_seq_length": 256,
+    "seed": 42,
+    "batch_size": 8,
+    "iters": 600,
+    "learning_rate": 0.0001,
+    "lr_schedule": null,
+    "steps_per_report": 10,
+    "steps_per_eval": 50,
+    "val_batches": 25,
+    "save_every": 100,
+    "grad_checkpoint": false,
+    "grad_accumulation_steps": 1,
+    "resume_adapter_file": null,
+    "test": false,
+    "test_batches": 500
+  },
+  "trainable_parameters": {
+    "reported": "1.692% (5.997M/354.484M)",
+    "trainable_millions": 5.997,
+    "total_millions": 354.484,
+    "matches_requirement_5_997M": true
+  },
+  "loss_trajectory": {
+    "train": [
+      {"iter": 10, "loss": 5.882}, {"iter": 20, "loss": 3.147}, {"iter": 30, "loss": 2.559},
+      {"iter": 40, "loss": 2.305}, {"iter": 50, "loss": 2.297}, {"iter": 60, "loss": 2.276},
+      {"iter": 70, "loss": 1.994}, {"iter": 80, "loss": 2.245}, {"iter": 90, "loss": 2.229},
+      {"iter": 100, "loss": 2.096}, {"iter": 110, "loss": 2.068}, {"iter": 120, "loss": 2.163},
+      {"iter": 130, "loss": 1.974}, {"iter": 140, "loss": 2.242}, {"iter": 150, "loss": 2.084},
+      {"iter": 160, "loss": 1.988}, {"iter": 170, "loss": 2.047}, {"iter": 180, "loss": 2.172},
+      {"iter": 190, "loss": 1.999}, {"iter": 200, "loss": 1.962}, {"iter": 210, "loss": 1.947},
+      {"iter": 220, "loss": 1.944}, {"iter": 230, "loss": 1.948}, {"iter": 240, "loss": 1.858},
+      {"iter": 250, "loss": 1.917}, {"iter": 260, "loss": 2.031}, {"iter": 270, "loss": 1.980},
+      {"iter": 280, "loss": 1.928}, {"iter": 290, "loss": 1.861}, {"iter": 300, "loss": 1.982},
+      {"iter": 310, "loss": 2.160}, {"iter": 320, "loss": 1.839}, {"iter": 330, "loss": 1.873},
+      {"iter": 340, "loss": 1.925}, {"iter": 350, "loss": 1.724}, {"iter": 360, "loss": 1.946},
+      {"iter": 370, "loss": 1.818}, {"iter": 380, "loss": 1.795}, {"iter": 390, "loss": 1.750},
+      {"iter": 400, "loss": 1.946}, {"iter": 410, "loss": 1.985}, {"iter": 420, "loss": 1.838},
+      {"iter": 430, "loss": 1.773}, {"iter": 440, "loss": 1.650}, {"iter": 450, "loss": 1.941},
+      {"iter": 460, "loss": 1.974}, {"iter": 470, "loss": 1.693}, {"iter": 480, "loss": 1.622},
+      {"iter": 490, "loss": 1.721}, {"iter": 500, "loss": 1.815}, {"iter": 510, "loss": 1.695},
+      {"iter": 520, "loss": 1.705}, {"iter": 530, "loss": 1.752}, {"iter": 540, "loss": 1.731},
+      {"iter": 550, "loss": 1.815}, {"iter": 560, "loss": 1.739}, {"iter": 570, "loss": 1.675},
+      {"iter": 580, "loss": 1.720}, {"iter": 590, "loss": 1.692}, {"iter": 600, "loss": 1.761}
+    ],
+    "val": [
+      {"iter": 1, "val_loss": 11.401}, {"iter": 50, "val_loss": 2.226}, {"iter": 100, "val_loss": 2.116},
+      {"iter": 150, "val_loss": 2.084}, {"iter": 200, "val_loss": 2.006}, {"iter": 250, "val_loss": 1.967},
+      {"iter": 300, "val_loss": 1.989}, {"iter": 350, "val_loss": 1.840}, {"iter": 400, "val_loss": 1.810},
+      {"iter": 450, "val_loss": 1.862}, {"iter": 500, "val_loss": 1.752}, {"iter": 550, "val_loss": 1.721},
+      {"iter": 600, "val_loss": 1.784}
+    ],
+    "all_losses_finite": true,
+    "nan_or_inf_detected": false,
+    "best_val_loss": {"iter": 550, "val_loss": 1.721},
+    "final_val_loss": {"iter": 600, "val_loss": 1.784},
+    "best_train_loss": {"iter": 480, "loss": 1.622},
+    "final_train_loss": {"iter": 600, "loss": 1.761},
+    "initial_val_loss_pretraining": {"iter": 1, "val_loss": 11.401}
+  },
+  "performance": {
+    "wall_time_seconds_approx": 570,
+    "wall_time_source": "adapter directory creation (~12:06:xx) to final log write timestamp (12:15:30) local file mtimes",
+    "total_trained_tokens": 24035,
+    "throughput_tokens_per_sec_range": [53.28, 56.97],
+    "throughput_it_per_sec_range": [1.307, 1.408],
+    "peak_memory_gb_max": 7.594,
+    "peak_memory_gb_min": 7.570,
+    "val_pass_seconds_range": [6.935, 7.470]
+  },
+  "artifacts": {
+    "adapter_config": {
+      "path": "artifacts/adapters/lfm2_350m_qlora_r0_600_v2/adapter_config.json",
+      "size_bytes": 1070,
+      "sha256": "80982bda35d0785caa06002fcd700fe655f6f166057ca22b4e5ef4086570c74c",
+      "canonical": true
+    },
+    "final_adapter": {
+      "path": "artifacts/adapters/lfm2_350m_qlora_r0_600_v2/adapters.safetensors",
+      "size_bytes": 24006114,
+      "sha256": "f4c9ec38e00692cff7bb81568f43d9a9d5fb634e511049ef51090adf093981ce",
+      "identical_to_checkpoint": "0000600_adapters.safetensors"
+    },
+    "checkpoints": [
+      {
+        "iter": 100,
+        "path": "artifacts/adapters/lfm2_350m_qlora_r0_600_v2/0000100_adapters.safetensors",
+        "size_bytes": 24006114,
+        "sha256": "b54a8fd8ce7dea5de67a2b318cfcf48969ae9622059d50839a14a64e4f25dac9"
+      },
+      {
+        "iter": 200,
+        "path": "artifacts/adapters/lfm2_350m_qlora_r0_600_v2/0000200_adapters.safetensors",
+        "size_bytes": 24006114,
+        "sha256": "bb2e42f7f6e5d3a7b9ffc729fc28d4718676525296d4e953041d38e73dd92179"
+      },
+      {
+        "iter": 300,
+        "path": "artifacts/adapters/lfm2_350m_qlora_r0_600_v2/0000300_adapters.safetensors",
+        "size_bytes": 24006114,
+        "sha256": "0cd6e1043987e87a14127f4dd0f4f5114b2d98bebd496660e34de4e5df60308f"
+      },
+      {
+        "iter": 400,
+        "path": "artifacts/adapters/lfm2_350m_qlora_r0_600_v2/0000400_adapters.safetensors",
+        "size_bytes": 24006114,
+        "sha256": "3148a3ea6881b4c9f5f3c7646efa29f30e787cd9b52efc56107c9494c9420607"
+      },
+      {
+        "iter": 500,
+        "path": "artifacts/adapters/lfm2_350m_qlora_r0_600_v2/0000500_adapters.safetensors",
+        "size_bytes": 24006114,
+        "sha256": "002706c8b150e39d83950258a6605de926163fa234c33f7e2041f5dcb9bc2e5c"
+      },
+      {
+        "iter": 600,
+        "path": "artifacts/adapters/lfm2_350m_qlora_r0_600_v2/0000600_adapters.safetensors",
+        "size_bytes": 24006114,
+        "sha256": "f4c9ec38e00692cff7bb81568f43d9a9d5fb634e511049ef51090adf093981ce"
+      }
+    ],
+    "checkpoints_expected_range": "100..600 step 100",
+    "checkpoints_complete": true
+  },
+  "log_path": "artifacts/logs/lfm2_350m_qlora_r0_600_v2.log",
+  "evaluation_performed": false,
+  "test_data_accessed": false,
+  "report_generated_utc": "2026-08-14T06:16:00Z"
+}
