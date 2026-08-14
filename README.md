@@ -301,6 +301,25 @@ agreement/other records after deterministic capacity redistribution.
 Insufficient total capped state capacity still fails closed rather than
 changing the 4,096-record pool quota.
 
+The r2 history-contrast builder creates two aligned packages under
+`artifacts/datasets/classic_sft_r2_history_ablation`, with exactly 4,096
+training rows per arm. Each arm contains 2,048 shared rows: 32 root rows, 512
+turn-1 non-singleton rows (cap 5), 992 later non-singleton rows (cap 2), and
+512 unique singleton rows. The other 2,048 rows come from 1,024 pair tickets,
+each expanded to two adjacent slots: the contrast arm uses `[anchor,
+successor]`, while the anchor-control arm uses `[anchor, anchor]`. The cap of
+5 applies to pair tickets, not rows, so an anchor may occur 10 times in the
+control arm. These are composition counts, not contiguous file regions. Both
+packages copy the locked validation split and omit `test.jsonl`. Under pinned
+MLX-LM 0.31.1 semantics, every strict chat row has the same one-key item
+length and stable length sorting preserves JSONL order. Launch preflight must
+still inspect the installed source and prove identical batch-index and
+masked-target streams across arms before causal training.
+
+```bash
+python3 scripts/build_r2_history_contrast_dataset.py
+```
+
 ```bash
 python scripts/build_mixed_dataset.py \
   --solutions data/classic/solutions.txt \

@@ -423,6 +423,31 @@ python scripts/build_mixed_dataset.py \
   --output-dir artifacts/datasets/classic_sft_r1_dagger
 ```
 
+### r2 Paired History-Contrast Package
+
+`scripts/build_r2_history_contrast_dataset.py` writes the paired experiment
+to `artifacts/datasets/classic_sft_r2_history_ablation`. Its contrast and
+anchor-control arms each contain exactly 4,096 training rows. Of those, 2,048
+are shared sampling units with fixed quotas: 32 root rows, 512 turn-1
+non-singleton rows capped at 5 copies, 992 later non-singleton rows capped at
+2 copies, and 512 singleton rows sampled uniquely. These quotas describe
+package composition, not leading or otherwise contiguous row regions.
+
+The remaining 2,048 rows in each arm are generated from 1,024 pair tickets.
+Each ticket occupies two adjacent slots: `[anchor, successor]` in the
+contrast arm and `[anchor, anchor]` in the control arm. The cap of 5 is a
+pair-ticket cap rather than a row or state cap; consequently, the same
+control anchor may appear in 10 rows. Both arms byte-copy the frozen
+validation data and have no test split. With pinned MLX-LM 0.31.1,
+`CacheDataset.itemlen` gives every strict one-key chat record the same length,
+so stable length sorting preserves JSONL order. Launch preflight must inspect
+the exact installed source and prove identical batch-index and masked-target
+streams across arms before causal training.
+
+```bash
+python3 scripts/build_r2_history_contrast_dataset.py
+```
+
 The primary r1 experiment starts a fresh adapter from the 4-bit base using
 `configs/lfm2_350m_qlora_r1_dagger.yaml`. This avoids treating r0's repeat
 attractor as a useful initialization. Validation loss is monitored during
