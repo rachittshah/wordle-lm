@@ -214,18 +214,16 @@ fields (`rescue_free_solved`, `intervention_solved`, `games_with_rescue`,
 
 ## Checkpoint Selection and Test-Split Locking
 
-Checkpoint selection (choosing among `save_every` checkpoints by eval loss
-or closed-loop solve rate) uses the **validation** split exclusively.
-DAgger-style recovery-data collection is a **train-only** operation:
-`scripts/collect_dagger.py` and `scripts/build_mixed_dataset.py` reconstruct
-and roll out against the frozen **train** split only, and never read or
-label validation/test states. Validation is used only for evaluation and
-checkpoint/hyperparameter selection between DAgger rounds, never as a
-source of new training states. The **test** split is locked: it is
-evaluated exactly once, as the single pre-training reference baseline
-recorded in `reports/lfm2_350m_base_raw.json`, and must never be used to
-pick checkpoints, tune hyperparameters, or drive iterative training
-decisions.
+Checkpoint selection uses raw closed-loop performance on the **validation**
+split exclusively. Validation loss may stop a broken run, but it cannot rank
+or promote checkpoints. `scripts/collect_dagger.py` reconstructs, rolls out,
+and labels the frozen **train** split only. `scripts/build_mixed_dataset.py`
+reads frozen validation records only to hash-check and byte-copy
+`valid.jsonl`; those records are never mixed, relabeled, or used for DAgger.
+Neither script opens `test.jsonl`. The existing test split was consumed once
+for the pre-training reference in `reports/lfm2_350m_base_raw.json`; it is
+not repeatedly evaluated. A final independent post-training estimate needs
+a newly frozen holdout or external profile.
 
 ## Quality Assurance
 
@@ -338,12 +336,33 @@ python scripts/collect_dagger.py \
   --manifest-output artifacts/dagger/manifest.json
 ```
 
+The expert-mirror command is an integrity smoke only and is rejected by the
+production r1 builder. Full r1 collection uses the packaged r0 step-600
+model student and writes the paths consumed by the builder:
+
+```bash
+python scripts/collect_dagger.py \
+  --solutions data/classic/solutions.txt \
+  --guesses data/classic/allowed_guesses.txt \
+  --dataset-manifest data/classic_sft_v1/manifest.json \
+  --source-split train \
+  --student model \
+  --model-path /path/to/pinned/LFM2.5-350M-MLX-4bit \
+  --adapter-path artifacts/checkpoints/lfm2_350m_qlora_r0_step_600 \
+  --matrix-cache cache/classic_patterns.json \
+  --temp 0.0 \
+  --output artifacts/dagger/r1/states.jsonl \
+  --episodes-output artifacts/dagger/r1/episodes.jsonl \
+  --manifest-output artifacts/dagger/r1/manifest.json
+```
+
 For a real model student, collection must use greedy decoding
 (`--temp 0.0`, enforced) so runs are reproducible:
 
 ```bash
-# One-target smoke test of the real four-argument model-student path
-# (NOT executed as part of this pass; run manually before trusting it).
+# One-decision smoke of the real model-student path. The collector still
+# proves the full train split, but max-turns=1 plus the root decision cache
+# means the model generates the identical root decision only once.
 python scripts/collect_dagger.py \
   --solutions data/classic/solutions.txt \
   --guesses data/classic/allowed_guesses.txt \
@@ -352,6 +371,7 @@ python scripts/collect_dagger.py \
   --student model \
   --model-path <local-mlx-model-dir> \
   --adapter-path artifacts/checkpoints/lfm2_350m_qlora_r0_step_600 \
+  --matrix-cache cache/classic_patterns.json \
   --temp 0.0 \
   --max-turns 1 \
   --output /tmp/dagger_smoke_states.jsonl \
@@ -359,13 +379,35 @@ python scripts/collect_dagger.py \
   --manifest-output /tmp/dagger_smoke_manifest.json
 ```
 
-`scripts/build_mixed_dataset.py` then combines that unique DAgger state pool
-(used in full; ~50% of the corpus by default) with the original expert
-non-root decisions (~40%) and root/mechanics examples (~10%, capped via
-`--max-root-item-repeats` to avoid a root-label monoculture) into a single
-deterministic, mlx_lm-compatible chat-SFT JSONL, writing all provenance and
-occurrence metadata to a separate provenance JSONL + manifest rather than
-into the chat records themselves.
+`scripts/build_mixed_dataset.py` materializes an exact, deterministic r1
+package after successful collection. The default 8,192-record training
+corpus contains 32 root/opener records, 4,064 expert non-root records, and
+4,096 DAgger-collected records.
+Every non-root state is capped at four copies. DAgger sampling targets 25%
+invalid-rescue, 25% repeat-rescue, 30% novel-legal learner/expert
+disagreement, and 20% agreement/other states, then balances across turn and
+candidate-count bins. Capacity shortages are deterministically redistributed
+and recorded; insufficient total capped capacity fails closed.
+
+The output directory contains strict messages-only `train.jsonl`, aligned
+`train_provenance.jsonl`, a byte-identical hash-verified copy of the frozen
+`valid.jsonl`, and `manifest.json`. It never opens or packages `test.jsonl`.
+
+```bash
+python scripts/build_mixed_dataset.py \
+  --solutions data/classic/solutions.txt \
+  --guesses data/classic/allowed_guesses.txt \
+  --dataset-manifest data/classic_sft_v1/manifest.json \
+  --matrix-cache cache/classic_patterns.json \
+  --dagger-states artifacts/dagger/r1/states.jsonl \
+  --dagger-manifest artifacts/dagger/r1/manifest.json \
+  --output-dir artifacts/datasets/classic_sft_r1_dagger
+```
+
+The primary r1 experiment starts a fresh adapter from the 4-bit base using
+`configs/lfm2_350m_qlora_r1_dagger.yaml`. This avoids treating r0's repeat
+attractor as a useful initialization. Validation loss is monitored during
+training, but checkpoints are selected only by raw closed-loop validation.
 
 ## Future Enhancements
 

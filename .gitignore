@@ -135,6 +135,8 @@ cache/
 artifacts/models/
 artifacts/adapters/
 artifacts/logs/
+artifacts/dagger/
+artifacts/datasets/
 *.safetensors
 mlruns/
 wandb/

@@ -1,204 +1,305 @@
+import hashlib
 import json
 import subprocess
 import sys
 import tempfile
 import unittest
+from collections import Counter
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).parent.parent
-COLLECT_SCRIPT = REPO_ROOT / 'scripts' / 'collect_dagger.py'
-BUILD_SCRIPT = REPO_ROOT / 'scripts' / 'build_mixed_dataset.py'
+COLLECT_SCRIPT = REPO_ROOT / "scripts" / "collect_dagger.py"
+BUILD_SCRIPT = REPO_ROOT / "scripts" / "build_mixed_dataset.py"
 
-sys.path.insert(0, str(REPO_ROOT / 'src'))
-from wordle_lm.data import sha256_targets  # noqa: E402
+sys.path.insert(0, str(REPO_ROOT / "src"))
+from wordle_lm.patterns import FeedbackMatrix  # noqa: E402
+from wordle_lm.prompts import SYSTEM_PROMPT  # noqa: E402
 
 
 class TestBuildMixedDatasetScript(unittest.TestCase):
     def setUp(self):
-        self.fixtures = REPO_ROOT / 'tests' / 'fixtures'
-        self.solutions_path = self.fixtures / 'solutions.txt'
-        self.guesses_path = self.fixtures / 'allowed_guesses.txt'
-        self.dataset_manifest_path = self.fixtures / 'dataset_manifest.json'
-        # Reconstructed train split for the fixture manifest.
-        self.targets = ['eerie', 'robot', 'speed']
-        self.hash = sha256_targets(self.targets)
+        self.fixtures = REPO_ROOT / "tests" / "fixtures"
+        self.solutions_path = self.fixtures / "solutions.txt"
+        self.guesses_path = self.fixtures / "allowed_guesses.txt"
 
-    def _collect_dagger(self, tmpdir, student_args=None, dataset_manifest=None, prefix='dagger'):
-        student_args = student_args or ['--student', 'fixed-word', '--fixed-word', 'abbey']
-        states = Path(tmpdir) / f'{prefix}_states.jsonl'
-        episodes = Path(tmpdir) / f'{prefix}_episodes.jsonl'
-        manifest = Path(tmpdir) / f'{prefix}_manifest.json'
+    def _prepare_inputs(self, tmpdir):
+        tmpdir = Path(tmpdir)
+        valid_record = {
+            "messages": [
+                {"role": "system", "content": SYSTEM_PROMPT},
+                {"role": "user", "content": "# Wordle Game\n\n"},
+                {"role": "assistant", "content": "abbey"},
+            ]
+        }
+        valid_path = tmpdir / "valid.jsonl"
+        valid_path.write_text(json.dumps(valid_record) + "\n")
+
+        manifest = json.loads((self.fixtures / "dataset_manifest.json").read_text())
+        manifest["splits"]["valid"].update({
+            "example_count": 1,
+            "file_sha256": hashlib.sha256(valid_path.read_bytes()).hexdigest(),
+        })
+        manifest_path = tmpdir / "dataset_manifest.json"
+        manifest_path.write_text(json.dumps(manifest))
+
+        solutions = [line.strip() for line in self.solutions_path.read_text().splitlines()]
+        guesses = [line.strip() for line in self.guesses_path.read_text().splitlines()]
+        matrix_path = tmpdir / "patterns.json"
+        FeedbackMatrix(guesses, solutions, use_numpy=True).save(matrix_path)
+        return manifest_path, valid_path, matrix_path
+
+    def _collect_dagger(self, tmpdir, manifest_path, prefix="dagger", word="abbey"):
+        states = Path(tmpdir) / f"{prefix}_states.jsonl"
+        episodes = Path(tmpdir) / f"{prefix}_episodes.jsonl"
+        manifest = Path(tmpdir) / f"{prefix}_manifest.json"
         result = subprocess.run(
             [
-                sys.executable, str(COLLECT_SCRIPT),
-                '--solutions', str(self.solutions_path),
-                '--guesses', str(self.guesses_path),
-                '--dataset-manifest', str(dataset_manifest or self.dataset_manifest_path),
-                '--source-split', 'train',
-                '--output', str(states),
-                '--episodes-output', str(episodes),
-                '--manifest-output', str(manifest),
-                '--max-turns', '3',
-            ] + student_args,
-            capture_output=True, text=True,
+                sys.executable,
+                str(COLLECT_SCRIPT),
+                "--solutions",
+                str(self.solutions_path),
+                "--guesses",
+                str(self.guesses_path),
+                "--dataset-manifest",
+                str(manifest_path),
+                "--source-split",
+                "train",
+                "--student",
+                "fixed-word",
+                "--fixed-word",
+                word,
+                "--output",
+                str(states),
+                "--episodes-output",
+                str(episodes),
+                "--manifest-output",
+                str(manifest),
+                "--max-turns",
+                "3",
+            ],
+            capture_output=True,
+            text=True,
         )
         self.assertEqual(result.returncode, 0, msg=result.stderr)
         return states, manifest
 
-    def _build_mixed(self, tmpdir, dagger_states, dagger_manifest, extra_args=None,
-                      dataset_manifest=None):
-        extra_args = extra_args or []
-        output = Path(tmpdir) / 'mixed.jsonl'
-        provenance = Path(tmpdir) / 'mixed_provenance.jsonl'
-        manifest = Path(tmpdir) / 'mixed_manifest.json'
+    def _build(
+        self,
+        tmpdir,
+        manifest_path,
+        matrix_path,
+        states,
+        dagger_manifest,
+        name="r1",
+        allow_nonmodel=True,
+        allow_noncanonical=True,
+    ):
+        output_dir = Path(tmpdir) / name
+        command = [
+                sys.executable,
+                str(BUILD_SCRIPT),
+                "--solutions",
+                str(self.solutions_path),
+                "--guesses",
+                str(self.guesses_path),
+                "--dataset-manifest",
+                str(manifest_path),
+                "--matrix-cache",
+                str(matrix_path),
+                "--dagger-states",
+                str(states),
+                "--dagger-manifest",
+                str(dagger_manifest),
+                "--total-size",
+                "8",
+                "--max-state-repeats",
+                "4",
+                "--max-root-total",
+                "2",
+                "--output-dir",
+                str(output_dir),
+            ]
+        if allow_nonmodel:
+            command.append("--allow-nonmodel-collection")
+        if allow_noncanonical:
+            command.append("--allow-noncanonical")
         result = subprocess.run(
-            [
-                sys.executable, str(BUILD_SCRIPT),
-                '--solutions', str(self.solutions_path),
-                '--guesses', str(self.guesses_path),
-                '--dataset-manifest', str(dataset_manifest or self.dataset_manifest_path),
-                '--dagger-states', str(dagger_states),
-                '--dagger-manifest', str(dagger_manifest),
-                '--output', str(output),
-                '--provenance-output', str(provenance),
-                '--manifest-output', str(manifest),
-            ] + extra_args,
-            capture_output=True, text=True,
+            command,
+            capture_output=True,
+            text=True,
         )
-        return result, output, provenance, manifest
+        return result, output_dir
 
-    def test_build_mixed_dataset_success_and_schema(self):
+    def test_noncanonical_shape_requires_explicit_flag(self):
         with tempfile.TemporaryDirectory() as tmpdir:
-            states, dagger_manifest = self._collect_dagger(tmpdir)
-            result, output, provenance, manifest = self._build_mixed(tmpdir, states, dagger_manifest)
-            self.assertEqual(result.returncode, 0, msg=result.stderr)
-            self.assertTrue(output.exists())
-            self.assertTrue(provenance.exists())
-            self.assertTrue(manifest.exists())
+            manifest_path, _, matrix_path = self._prepare_inputs(tmpdir)
+            states, dagger_manifest = self._collect_dagger(tmpdir, manifest_path)
+            result, output_dir = self._build(
+                tmpdir,
+                manifest_path,
+                matrix_path,
+                states,
+                dagger_manifest,
+                allow_nonmodel=True,
+                allow_noncanonical=False,
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("noncanonical", result.stderr)
+            self.assertFalse(output_dir.exists())
 
-            chat_lines = [json.loads(l) for l in output.read_text().splitlines() if l.strip()]
-            prov_lines = [json.loads(l) for l in provenance.read_text().splitlines() if l.strip()]
-            self.assertEqual(len(chat_lines), len(prov_lines))
-            self.assertGreater(len(chat_lines), 0)
-
-            for record in chat_lines:
-                self.assertEqual(set(record.keys()), {'messages'})
-                messages = record['messages']
-                self.assertEqual(len(messages), 3)
-                self.assertEqual(messages[0]['role'], 'system')
-                self.assertEqual(messages[1]['role'], 'user')
-                self.assertEqual(messages[2]['role'], 'assistant')
-                for msg in messages:
-                    self.assertEqual(set(msg.keys()), {'role', 'content'})
-
-            for record in prov_lines:
-                self.assertIn('source_pool', record)
-                self.assertIn(record['source_pool'], {'root_mechanics', 'expert_non_root', 'dagger'})
-
-            with open(manifest) as f:
-                manifest_data = json.load(f)
-            self.assertEqual(manifest_data['source_split'], 'train')
-            self.assertEqual(manifest_data['heldout_targets_count'], 0)
-            self.assertEqual(manifest_data['train_targets']['sha256'], self.hash)
-            pools = manifest_data['pools']
-            self.assertAlmostEqual(pools['root_mechanics']['target_fraction'], 0.10)
-            self.assertAlmostEqual(pools['expert_non_root']['target_fraction'], 0.40)
-            self.assertAlmostEqual(pools['dagger_unique']['target_fraction'], 0.50)
-            # DAgger pool is used in full (never resampled).
-            self.assertEqual(pools['dagger_unique']['sampled_count'], pools['dagger_unique']['unique_count'])
-
-    def test_root_pool_never_exceeds_monoculture_cap(self):
+    def test_nonmodel_collection_requires_explicit_testing_flag(self):
         with tempfile.TemporaryDirectory() as tmpdir:
-            states, dagger_manifest = self._collect_dagger(tmpdir)
-            result, output, provenance, manifest = self._build_mixed(
-                tmpdir, states, dagger_manifest,
-                extra_args=['--max-root-item-repeats', '1'],
+            manifest_path, _, matrix_path = self._prepare_inputs(tmpdir)
+            states, dagger_manifest = self._collect_dagger(tmpdir, manifest_path)
+            result, output_dir = self._build(
+                tmpdir,
+                manifest_path,
+                matrix_path,
+                states,
+                dagger_manifest,
+                allow_nonmodel=False,
+                allow_noncanonical=True,
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("model-student", result.stderr)
+            self.assertFalse(output_dir.exists())
+
+    def test_builds_exact_safe_package(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            manifest_path, valid_path, matrix_path = self._prepare_inputs(tmpdir)
+            states, dagger_manifest = self._collect_dagger(tmpdir, manifest_path)
+            result, output_dir = self._build(
+                tmpdir, manifest_path, matrix_path, states, dagger_manifest
             )
             self.assertEqual(result.returncode, 0, msg=result.stderr)
-            prov_lines = [json.loads(l) for l in provenance.read_text().splitlines() if l.strip()]
-            root_records = [r for r in prov_lines if r['source_pool'] == 'root_mechanics']
-            counts = {}
-            for r in root_records:
-                key = (r['raw_prompt'], r['raw_completion'])
-                counts[key] = counts.get(key, 0) + 1
-            for key, count in counts.items():
-                self.assertLessEqual(count, 1)
+            self.assertEqual(
+                {path.name for path in output_dir.iterdir()},
+                {"train.jsonl", "valid.jsonl", "train_provenance.jsonl", "manifest.json"},
+            )
+            self.assertFalse((output_dir / "test.jsonl").exists())
+            self.assertEqual((output_dir / "valid.jsonl").read_bytes(), valid_path.read_bytes())
 
-    def test_dagger_manifest_source_split_mismatch_hard_fails(self):
+            train = [json.loads(line) for line in (output_dir / "train.jsonl").read_text().splitlines()]
+            provenance = [
+                json.loads(line)
+                for line in (output_dir / "train_provenance.jsonl").read_text().splitlines()
+            ]
+            self.assertEqual(len(train), 8)
+            self.assertEqual(len(provenance), 8)
+            self.assertEqual(Counter(row["source_pool"] for row in provenance), {"expert": 4, "dagger": 4})
+            for record in train:
+                self.assertEqual(set(record), {"messages"})
+                self.assertEqual(
+                    [message["role"] for message in record["messages"]],
+                    ["system", "user", "assistant"],
+                )
+            for chat, provenance_row in zip(train, provenance):
+                canonical = json.dumps(chat, sort_keys=True, separators=(",", ":"))
+                self.assertEqual(
+                    provenance_row["chat_record_sha256"],
+                    hashlib.sha256(canonical.encode()).hexdigest(),
+                )
+
+            manifest = json.loads((output_dir / "manifest.json").read_text())
+            self.assertEqual(manifest["sampling"]["total_size"], 8)
+            self.assertEqual(manifest["outputs"]["train"]["record_count"], 8)
+            self.assertTrue(manifest["outputs"]["valid"]["byte_identical_to_parent"])
+            self.assertFalse(manifest["outputs"]["test"]["present"])
+            self.assertEqual(manifest["test_examples_read"], 0)
+
+    def test_swapped_states_file_fails_before_output(self):
         with tempfile.TemporaryDirectory() as tmpdir:
-            states, dagger_manifest_path = self._collect_dagger(tmpdir)
-
-            with open(dagger_manifest_path) as f:
-                tampered = json.load(f)
-            tampered['source_split'] = 'valid'
-            tampered_path = Path(tmpdir) / 'tampered_manifest.json'
-            tampered_path.write_text(json.dumps(tampered))
-
-            result, output, provenance, manifest = self._build_mixed(tmpdir, states, tampered_path)
-            self.assertNotEqual(result.returncode, 0)
-            self.assertFalse(output.exists())
-
-    def test_dagger_manifest_target_hash_pin_mismatch_hard_fails(self):
-        with tempfile.TemporaryDirectory() as tmpdir:
-            states, dagger_manifest_path = self._collect_dagger(tmpdir)
-
-            with open(dagger_manifest_path) as f:
-                tampered = json.load(f)
-            tampered['targets']['sha256'] = 'not-the-real-hash'
-            tampered_path = Path(tmpdir) / 'tampered_manifest2.json'
-            tampered_path.write_text(json.dumps(tampered))
-
-            result, output, provenance, manifest = self._build_mixed(tmpdir, states, tampered_path)
-            self.assertNotEqual(result.returncode, 0)
-            self.assertFalse(output.exists())
-
-    def test_swapped_states_file_hard_fails(self):
-        # A states file that doesn't match the manifest's declared
-        # output_jsonl_sha256 (e.g. swapped/tampered) must be rejected.
-        with tempfile.TemporaryDirectory() as tmpdir:
-            states, dagger_manifest = self._collect_dagger(tmpdir)
+            manifest_path, _, matrix_path = self._prepare_inputs(tmpdir)
+            states, dagger_manifest = self._collect_dagger(tmpdir, manifest_path)
             other_states, _ = self._collect_dagger(
-                tmpdir, student_args=['--student', 'fixed-word', '--fixed-word', 'plant'],
-                prefix='dagger2',
+                tmpdir, manifest_path, prefix="other", word="plant"
             )
-            # Point --dagger-states at a different (still-valid-looking) file
-            # than the one the manifest actually describes.
-            swapped_path = Path(tmpdir) / 'swapped_states.jsonl'
-            swapped_path.write_text(other_states.read_text())
-
-            result, output, provenance, manifest = self._build_mixed(tmpdir, swapped_path, dagger_manifest)
-            self.assertNotEqual(result.returncode, 0)
-            self.assertIn('SHA-256', result.stderr)
-            self.assertFalse(output.exists())
-
-    def test_missing_dataset_manifest_hard_fails(self):
-        with tempfile.TemporaryDirectory() as tmpdir:
-            states, dagger_manifest = self._collect_dagger(tmpdir)
-            missing = Path(tmpdir) / 'missing_manifest.json'
-            result, output, provenance, manifest = self._build_mixed(
-                tmpdir, states, dagger_manifest, dataset_manifest=missing,
+            states.write_bytes(other_states.read_bytes())
+            result, output_dir = self._build(
+                tmpdir, manifest_path, matrix_path, states, dagger_manifest
             )
             self.assertNotEqual(result.returncode, 0)
-            self.assertFalse(output.exists())
+            self.assertIn("hash", result.stderr.lower())
+            self.assertFalse(output_dir.exists())
 
-    def test_deterministic_rerun_produces_identical_output(self):
+    def test_valid_hash_mismatch_fails_and_test_is_never_copied(self):
         with tempfile.TemporaryDirectory() as tmpdir:
-            states, dagger_manifest = self._collect_dagger(tmpdir)
+            manifest_path, valid_path, matrix_path = self._prepare_inputs(tmpdir)
+            states, dagger_manifest = self._collect_dagger(tmpdir, manifest_path)
+            valid_path.write_text("tampered\n")
+            (Path(tmpdir) / "test.jsonl").write_text("do-not-read-or-copy\n")
+            result, output_dir = self._build(
+                tmpdir, manifest_path, matrix_path, states, dagger_manifest
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("valid.jsonl hash mismatch", result.stderr)
+            self.assertFalse(output_dir.exists())
 
-            result1, output1, prov1, _ = self._build_mixed(tmpdir, states, dagger_manifest)
+    def test_output_is_deterministic(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            manifest_path, _, matrix_path = self._prepare_inputs(tmpdir)
+            states, dagger_manifest = self._collect_dagger(tmpdir, manifest_path)
+            result1, output1 = self._build(
+                tmpdir, manifest_path, matrix_path, states, dagger_manifest, name="r1a"
+            )
+            result2, output2 = self._build(
+                tmpdir, manifest_path, matrix_path, states, dagger_manifest, name="r1b"
+            )
             self.assertEqual(result1.returncode, 0, msg=result1.stderr)
-            content1 = output1.read_text()
-            prov_content1 = prov1.read_text()
+            self.assertEqual(result2.returncode, 0, msg=result2.stderr)
+            self.assertEqual(
+                (output1 / "train.jsonl").read_bytes(),
+                (output2 / "train.jsonl").read_bytes(),
+            )
+            self.assertEqual(
+                (output1 / "train_provenance.jsonl").read_bytes(),
+                (output2 / "train_provenance.jsonl").read_bytes(),
+            )
 
-            with tempfile.TemporaryDirectory() as tmpdir2:
-                result2, output2, prov2, _ = self._build_mixed(tmpdir2, states, dagger_manifest)
-                self.assertEqual(result2.returncode, 0, msg=result2.stderr)
-                content2 = output2.read_text()
-                prov_content2 = prov2.read_text()
+    def test_collection_must_bind_same_dataset_manifest_bytes(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            manifest_path, _, matrix_path = self._prepare_inputs(tmpdir)
+            states, dagger_manifest = self._collect_dagger(tmpdir, manifest_path)
+            changed = json.loads(manifest_path.read_text())
+            changed["audit_note"] = "same splits, different manifest bytes"
+            changed_path = Path(tmpdir) / "changed_manifest.json"
+            changed_path.write_text(json.dumps(changed))
+            result, output_dir = self._build(
+                tmpdir,
+                changed_path,
+                matrix_path,
+                states,
+                dagger_manifest,
+                name="changed",
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("dataset-manifest hashes differ", result.stderr)
+            self.assertFalse(output_dir.exists())
 
-            self.assertEqual(content1, content2)
-            self.assertEqual(prov_content1, prov_content2)
+    def test_partial_root_episode_linkage_fails_even_with_rehashed_artifacts(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            manifest_path, _, matrix_path = self._prepare_inputs(tmpdir)
+            states, dagger_manifest_path = self._collect_dagger(tmpdir, manifest_path)
+            records = [json.loads(line) for line in states.read_text().splitlines()]
+            root = next(record for record in records if record["turn"] == 0)
+            root["episodes"] = root["episodes"][:-1]
+            states.write_text("".join(json.dumps(record, sort_keys=True) + "\n" for record in records))
+            dagger_manifest = json.loads(dagger_manifest_path.read_text())
+            dagger_manifest["output_jsonl_sha256"] = hashlib.sha256(states.read_bytes()).hexdigest()
+            dagger_manifest_path.write_text(json.dumps(dagger_manifest))
+
+            result, output_dir = self._build(
+                tmpdir,
+                manifest_path,
+                matrix_path,
+                states,
+                dagger_manifest_path,
+                name="partial",
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("root linked to every train target", result.stderr)
+            self.assertFalse(output_dir.exists())
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     unittest.main()

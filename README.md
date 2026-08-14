@@ -12,6 +12,35 @@ A comprehensive Wordle game implementation with expert policy, trajectory genera
 - **Prompt Templates**: Raw-history and candidate-assisted modes for LLM training
 - **NumPy Acceleration**: Optional NumPy backend for pattern matrix (with pure-Python fallback)
 
+## Model Readiness
+
+The core engine and expert teacher are implemented; the 350M learned policy
+is not ready for use, and the r1 path has not yet been exercised end to end.
+Teacher-forced loss is a training health signal only. Promotion is decided
+by raw, closed-loop games.
+
+| Artifact | Evaluation boundary | Raw closed-loop result | Status |
+|---|---|---|---|
+| Minimax-15 expert | All 2,315 classic targets; exact candidate engine available | 2,315/2,315 solved, mean 3.466, p95 4, max 5, zero invalid | Teacher/reference, not an LM result |
+| Untuned LFM2.5-350M 4-bit | Consumed 348-target test reference; raw-history greedy decoding | 0/348 solved, 100% invalid attempts | Not playable; pretraining reference only |
+| r0 QLoRA checkpoints | Full 347-target validation at steps 100/400/600 | 0/347 solved at every checkpoint; repeat collapse | Failed promotion |
+| r1 train-only DAgger | Data pipeline/config only | Not collected, trained, or evaluated yet | In progress |
+
+These rows use different evaluation boundaries, and expert performance is
+not directly comparable with LM-only inference. Expert interventions during
+DAgger collection are never counted as model solves.
+
+An LM checkpoint is promotable only after the full 347-target validation
+run achieves at least 341 solves, `repeated_output_attempts_count == 0`,
+zero repeated valid guesses, zero invalid attempts, failures-as-7 mean at
+most 3.8, and p95 at most 5 using raw-history, temperature-zero greedy
+decoding, `max_new_tokens=8`, and outer-whitespace stripping only.
+No rescue, candidate assistance, lexicon constraint, regex salvage, or test
+feedback may influence promotion. Because the test split was consumed for
+the base reference, an independent post-training estimate requires a newly
+frozen holdout or external profile; this protocol does not repeatedly score
+the existing test split.
+
 ## Installation
 
 ```bash
@@ -178,10 +207,14 @@ Command-line interface with argparse:
   "target": "eerie",
   "episode_id": "eerie",
   "turn": 0,
-  "state_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "state_hash": "<sha256 of versioned prompt/history state>",
   "raw_prompt": "# Wordle Game\n\n",
   "raw_completion": "vivid",
-  "prompt_mode": "raw-history"
+  "prompt_mode": "raw-history",
+  "guesses": [],
+  "feedbacks": [],
+  "candidate_count": 2315,
+  "candidate_sha256": "<sha256 of canonical remaining candidates>"
 }
 ```
 
@@ -237,14 +270,36 @@ See [docs/TRAINING_STRATEGY.md](docs/TRAINING_STRATEGY.md) for details on:
 - Duplicate handling across splits
 - Current implementation status
 
-Checkpoint selection uses the **validation** split only. DAgger-style
-recovery-data collection (`scripts/collect_dagger.py`,
-`scripts/build_mixed_dataset.py`) is **train-only**: it reconstructs and
-rolls out against the frozen train split exclusively and never reads or
-labels validation/test states. The **test** split stays locked and is
+Checkpoint selection uses raw closed-loop performance on the **validation**
+split only; validation loss can stop a broken run but cannot rank or promote
+checkpoints. The DAgger collector rolls out and labels the frozen **train**
+split exclusively. The package builder reads frozen validation records only
+to verify and byte-copy `valid.jsonl`; it never mixes or relabels them.
+Neither component opens `test.jsonl`. The **test** split stays locked and is
 evaluated exactly once, as the single pre-training reference baseline
 captured in `reports/lfm2_350m_base_raw.json`; it must not be used for
 checkpoint selection, hyperparameter tuning, or repeated evaluation.
+
+After a successful train-only collection, the r1 builder will materialize an
+exact 8,192-record training package: 32 opener examples, 4,064 balanced
+expert non-root examples, and 4,096 train-only DAgger-collected examples. It
+copies only the frozen validation JSONL after byte-hash verification and
+deliberately omits `test.jsonl`. Insufficient capped state capacity fails
+closed rather than changing these quotas.
+
+```bash
+python scripts/build_mixed_dataset.py \
+  --solutions data/classic/solutions.txt \
+  --guesses data/classic/allowed_guesses.txt \
+  --dataset-manifest data/classic_sft_v1/manifest.json \
+  --matrix-cache cache/classic_patterns.json \
+  --dagger-states artifacts/dagger/r1/states.jsonl \
+  --dagger-manifest artifacts/dagger/r1/manifest.json \
+  --output-dir artifacts/datasets/classic_sft_r1_dagger
+
+mlx_lm.lora -c configs/lfm2_350m_qlora_r1_dagger.yaml \
+  --model /path/to/LFM2.5-350M-MLX-4bit
+```
 
 ## Testing
 
