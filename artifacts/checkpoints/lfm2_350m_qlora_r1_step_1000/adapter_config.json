@@ -1,0 +1,39 @@
+{
+    "adapter_path": "artifacts/adapters/lfm2_350m_qlora_r1_dagger",
+    "batch_size": 8,
+    "config": "/Users/rshah/Downloads/wordle-lm/configs/lfm2_350m_qlora_r1_dagger.yaml",
+    "data": "artifacts/datasets/classic_sft_r1_dagger",
+    "fine_tune_type": "lora",
+    "grad_accumulation_steps": 1,
+    "grad_checkpoint": false,
+    "iters": 1200,
+    "learning_rate": 5e-05,
+    "lora_parameters": {
+        "rank": 16,
+        "dropout": 0.05,
+        "scale": 16
+    },
+    "lr_schedule": null,
+    "mask_prompt": true,
+    "max_seq_length": 256,
+    "model": "/Users/rshah/.cache/huggingface/hub/models--LiquidAI--LFM2.5-350M-MLX-4bit/snapshots/8188cd2d54e7a49544853ec017ae21c17f752fc5",
+    "num_layers": -1,
+    "optimizer": "adamw",
+    "optimizer_config": {
+        "adamw": {
+            "weight_decay": 0.01,
+            "bias_correction": true
+        }
+    },
+    "project_name": "wordle-lm-r1-dagger",
+    "report_to": null,
+    "resume_adapter_file": null,
+    "save_every": 100,
+    "seed": 42,
+    "steps_per_eval": 100,
+    "steps_per_report": 10,
+    "test": false,
+    "test_batches": 500,
+    "train": true,
+    "val_batches": 25
+}

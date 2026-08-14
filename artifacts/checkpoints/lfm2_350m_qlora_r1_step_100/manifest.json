@@ -1,0 +1,29 @@
+{
+  "run_dir": "artifacts/adapters/lfm2_350m_qlora_r1_dagger",
+  "step": 100,
+  "output_dir": "artifacts/checkpoints/lfm2_350m_qlora_r1_step_100",
+  "adapter_config": {
+    "source": {
+      "path": "artifacts/adapters/lfm2_350m_qlora_r1_dagger/adapter_config.json",
+      "sha256": "75702087f8e3137ad7a6b78758447a32aa2bbf7558dff559982950de8ea3e7cf",
+      "size_bytes": 1152
+    },
+    "destination": {
+      "path": "artifacts/checkpoints/lfm2_350m_qlora_r1_step_100/adapter_config.json",
+      "sha256": "75702087f8e3137ad7a6b78758447a32aa2bbf7558dff559982950de8ea3e7cf",
+      "size_bytes": 1152
+    }
+  },
+  "adapters_safetensors": {
+    "source": {
+      "path": "artifacts/adapters/lfm2_350m_qlora_r1_dagger/0000100_adapters.safetensors",
+      "sha256": "6fdf24c93b936d53b5aef5c865c679e83f7157e2a85adcbe93f54e3bd90cf598",
+      "size_bytes": 24006114
+    },
+    "destination": {
+      "path": "artifacts/checkpoints/lfm2_350m_qlora_r1_step_100/adapters.safetensors",
+      "sha256": "6fdf24c93b936d53b5aef5c865c679e83f7157e2a85adcbe93f54e3bd90cf598",
+      "size_bytes": 24006114
+    }
+  }
+}

@@ -1,0 +1,200 @@
+{
+  "code_identity": {
+    "commit": "0962c9fd78749b096cec86bdb4bfe56a90c16e35",
+    "dirty": false,
+    "repository": true
+  },
+  "config": {
+    "adapter_path": "artifacts/adapters/lfm2_350m_qlora_r1_dagger",
+    "adapter_path_absent": true,
+    "batch_size": 8,
+    "data": "artifacts/datasets/classic_sft_r1_dagger",
+    "effective_model_path": "/Users/rshah/.cache/huggingface/hub/models--LiquidAI--LFM2.5-350M-MLX-4bit/snapshots/8188cd2d54e7a49544853ec017ae21c17f752fc5",
+    "iters": 1200,
+    "launch_cwd": "/Users/rshah/Downloads/wordle-lm",
+    "mask_prompt": true,
+    "max_seq_length": 256,
+    "path": "/Users/rshah/Downloads/wordle-lm/configs/lfm2_350m_qlora_r1_dagger.yaml",
+    "resolved_adapter_path": "/Users/rshah/Downloads/wordle-lm/artifacts/adapters/lfm2_350m_qlora_r1_dagger",
+    "resolved_data_path": "/Users/rshah/Downloads/wordle-lm/artifacts/datasets/classic_sft_r1_dagger",
+    "resume_adapter_file": null,
+    "save_every": 100,
+    "sha256": "ee0957f04a4599c2b142819d90c0a75cd8b73d12ea85048993b783ece1174df7",
+    "steps_per_eval": 100,
+    "test": false,
+    "train": true
+  },
+  "dataset_package": {
+    "builder_code_identity": {
+      "commit": "6e2d6330e37f32af05e41be85749a00ad2f2ace7",
+      "dirty": false,
+      "repository": true
+    },
+    "canonical_r1": true,
+    "collection_code_identity": {
+      "commit": "6e2d6330e37f32af05e41be85749a00ad2f2ace7",
+      "dirty": false,
+      "repository": true
+    },
+    "dagger_realized": {
+      "agreement_or_other": 244,
+      "invalid_rescue": 1024,
+      "novel_legal_disagreement": 1229,
+      "repeat_rescue": 1599
+    },
+    "dagger_requested": {
+      "agreement_or_other": 819,
+      "invalid_rescue": 1024,
+      "novel_legal_disagreement": 1229,
+      "repeat_rescue": 1024
+    },
+    "heldout_targets_count": 0,
+    "manifest_path": "manifest.json",
+    "manifest_sha256": "9aaf549a23e94d9378f4e5fbe0d54440058b053bda39cadfaa5603d92906e5f1",
+    "outputs": {
+      "train": {
+        "path": "train.jsonl",
+        "record_count": 8192,
+        "sha256": "8e8a9ffe83b71320bf7746c36d419a9bc96c055fa6ddda119a193c72a56229d0"
+      },
+      "train_provenance": {
+        "path": "train_provenance.jsonl",
+        "record_count": 8192,
+        "sha256": "152d1244a66d4883e9f2ebe75e4c78914ad501ca684af4c5745201fc4cf3282a"
+      },
+      "valid": {
+        "path": "valid.jsonl",
+        "record_count": 1206,
+        "sha256": "1e6c61e5fd69025fdd8e5a01b963dd2a1b7ce947609b211a352a81f45bcfd055"
+      }
+    },
+    "pool_quotas": {
+      "dagger": 4096,
+      "expert": 4096
+    },
+    "source_split": "train",
+    "test_examples_read_by_builder": 0,
+    "test_examples_read_by_preflight": 0,
+    "test_jsonl_present_at_preflight": false
+  },
+  "dependency_versions": {
+    "mlx": "0.31.1",
+    "mlx-lm": "0.31.1",
+    "tokenizers": "0.22.2",
+    "transformers": "5.3.0"
+  },
+  "launch_requested": true,
+  "model_identity": {
+    "adapter_path": null,
+    "architectures": [
+      "Lfm2ForCausalLM"
+    ],
+    "config_sha256": "9a8d76fffac255e7aeba7f154fd493e5b42c55b8bf150cc3478484adec6a98ed",
+    "declared_hidden_size": 1024,
+    "declared_num_hidden_layers": 16,
+    "declared_vocab_size": 65536,
+    "mlx_lm_version": "0.31.1",
+    "mlx_version": "0.31.1",
+    "model_path": "/Users/rshah/.cache/huggingface/hub/models--LiquidAI--LFM2.5-350M-MLX-4bit/snapshots/8188cd2d54e7a49544853ec017ae21c17f752fc5",
+    "model_type": "lfm2",
+    "quantization": {
+      "bits": 4,
+      "group_size": 64,
+      "mode": "affine"
+    },
+    "stated_param_range": "350M (per LiquidAI/LFM2.5-350M model name)",
+    "tokenizer_assets": [
+      {
+        "filename": "tokenizer.json",
+        "sha256": "df1d8d5ec5d091b460562ffd545e4a5e91d17d4a0db7ebe733be34ed374377bd",
+        "size_bytes": 4733389
+      },
+      {
+        "filename": "tokenizer_config.json",
+        "sha256": "75c287923e252b08b0a0f1c367bbe557ab23a681d0b71c5a34e0932ddbe2f5ee",
+        "size_bytes": 489
+      },
+      {
+        "filename": "generation_config.json",
+        "sha256": "1c72d35bb46c5102537eb114fea9a5c10ef928cc813401c3c12aef399c1f8e5d",
+        "size_bytes": 132
+      },
+      {
+        "filename": "chat_template.jinja",
+        "sha256": "21ccd660bfc9453da1de99dd3e0ac7fedcd3a08344289850cd8f39a4a55e8a96",
+        "size_bytes": 2554
+      }
+    ],
+    "weights_files": [
+      {
+        "filename": "model.safetensors",
+        "sha256": "f17b51362f7aa11a8dffafa6f44c625d5d695b2f76122eed11525104810ae809",
+        "size_bytes": 221809325
+      }
+    ]
+  },
+  "preflight_schema_version": 1,
+  "status": "passed",
+  "tokenization": {
+    "implementation": "mlx_lm.tuner.datasets.ChatDataset.process",
+    "mlx_lm_version": "0.31.1",
+    "splits": {
+      "train": {
+        "full_sequence_tokens": {
+          "max": 232,
+          "mean": 204.8975830078125,
+          "min": 174,
+          "p50": 206.0,
+          "p95": 227.0
+        },
+        "nonpositive_supervised_count": 0,
+        "over_max_seq_length_count": 0,
+        "processed_tokens_offsets_sha256": "e57c5e8cf5009d787cec994f281986f182960a107c3e05e26c4caedd5b2d29c0",
+        "prompt_offset_tokens": {
+          "max": 228,
+          "mean": 200.9228515625,
+          "min": 170,
+          "p50": 203.0,
+          "p95": 223.0
+        },
+        "prompt_prefix_mismatch_count": 0,
+        "record_count": 8192,
+        "supervised_tokens_after_cap": {
+          "max": 5,
+          "mean": 3.9747314453125,
+          "min": 3,
+          "p50": 4.0,
+          "p95": 5.0
+        }
+      },
+      "valid": {
+        "full_sequence_tokens": {
+          "max": 222,
+          "mean": 188.3374792703151,
+          "min": 174,
+          "p50": 185.0,
+          "p95": 208.0
+        },
+        "nonpositive_supervised_count": 0,
+        "over_max_seq_length_count": 0,
+        "processed_tokens_offsets_sha256": "8747273c59d9edc638e463bc8821a007aa7f8c65db00203c9adf333b8b802e41",
+        "prompt_offset_tokens": {
+          "max": 218,
+          "mean": 184.35323383084577,
+          "min": 170,
+          "p50": 181.0,
+          "p95": 204.0
+        },
+        "prompt_prefix_mismatch_count": 0,
+        "record_count": 1206,
+        "supervised_tokens_after_cap": {
+          "max": 5,
+          "mean": 3.98424543946932,
+          "min": 3,
+          "p50": 4.0,
+          "p95": 5.0
+        }
+      }
+    }
+  }
+}
