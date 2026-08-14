@@ -1,0 +1,230 @@
+{
+  "behavior_counts": {
+    "invalid_output_rescue": 267,
+    "repeat_output_executed": 3254,
+    "student_novel": 5926
+  },
+  "cli_args": {
+    "adapter_path": "artifacts/checkpoints/lfm2_350m_qlora_r1_step_1200",
+    "dataset_manifest": "data/classic_sft_v1/manifest.json",
+    "diagnostics_max_entries": 64,
+    "diagnostics_retention": "bounded",
+    "endgame_threshold": 15,
+    "episodes_output": "artifacts/dagger/r2/episodes.jsonl",
+    "fixed_word": null,
+    "guesses": "data/classic/allowed_guesses.txt",
+    "manifest_output": "artifacts/dagger/r2/manifest.json",
+    "matrix_cache": "cache/classic_patterns.json",
+    "max_new_tokens": 8,
+    "max_turns": 6,
+    "model_path": "/Users/rshah/.cache/huggingface/hub/models--LiquidAI--LFM2.5-350M-MLX-4bit/snapshots/8188cd2d54e7a49544853ec017ae21c17f752fc5",
+    "output": "artifacts/dagger/r2/states.jsonl",
+    "repeat_policy": "execute",
+    "seed": 42,
+    "solutions": "data/classic/solutions.txt",
+    "source_split": "train",
+    "student": "model",
+    "targets_file": null,
+    "temp": 0.0
+  },
+  "code_identity": {
+    "commit": "aa9cd1ea75ede21e7e4f3ef5a6ff144c961c7e93",
+    "dirty": false,
+    "repository": true
+  },
+  "dataset_manifest": {
+    "intersections": {
+      "train_test": [],
+      "train_valid": [],
+      "valid_test": []
+    },
+    "path": "data/classic_sft_v1/manifest.json",
+    "reconstructed_split_counts": {
+      "test": 348,
+      "train": 1620,
+      "valid": 347
+    },
+    "reconstructed_split_hashes": {
+      "test": "d8d189cb204488a4598dcad787d7bc14378480b2e0a7fe2e4ce57f28ba3e0dad",
+      "train": "9126c0b32f850daa0141508c1ae80f9c852f2fdaecbc0c6be766ba74fb7927bc",
+      "valid": "9bb9dc423c0336f2e48bec07d1d6400538b4e2c5f0aa19b3de446e0dfef25376"
+    },
+    "sha256": "9f063035ff71d8d6d212b43130fd589ecdf3e323d8de22599704c406e10e3f59"
+  },
+  "decode_config": {
+    "max_new_tokens": 8,
+    "temp": 0.0
+  },
+  "episode_count": 1620,
+  "episode_outcomes": {
+    "games_with_rescue": 237,
+    "intervention_solved": 122,
+    "rescue_free_solved": 41,
+    "total_executed_repeat_count": 3254,
+    "total_rescue_count": 267,
+    "unsolved": 1457
+  },
+  "episodes_jsonl_sha256": "89402769cdfe8757f9e40d58e19a4f52702ddb74752901bafa3976553d7fcfe3",
+  "feedback_matrix_identity": {
+    "allowed_guesses_sha256": "cbb6637f9250d224b9ced11a6b56ff1a36ad727e4e4616c7f4db7227b921be50",
+    "dtype": "uint8",
+    "lexicon_hash": "68428960d66e26ae12978d2afcb299625b812d1d6280bc50ed76ef2a06d818ec",
+    "matrix_content_sha256": "beb533c02171d00ad9859deb736d2c594cfa0feaa2c60d24232f5d8f9269e3f8",
+    "metadata_path": "cache/classic_patterns.json",
+    "metadata_sha256": "5fca008c222f9199dfa7027944940c844aa9f2af7087f2a74efdea06bdfe5900",
+    "npy_filename": "classic_patterns.npy",
+    "npy_path": "cache/classic_patterns.npy",
+    "npy_raw_sha256": "e9e4d12b3d3eb4fdf1fe65cdf2e9c2cc38f4ff8f1a61a4966f647de9c5328d69",
+    "schema_version": 2,
+    "shape": [
+      12972,
+      2315
+    ],
+    "solutions_sha256": "7a5d1f1fa08fe4d676afffaf33a9c849db26d56321ee70be7fe1bcade4397003"
+  },
+  "heldout_targets_count": 0,
+  "lexicon_manifest": {
+    "guesses_count": 12972,
+    "guesses_sha256": "cbb6637f9250d224b9ced11a6b56ff1a36ad727e4e4616c7f4db7227b921be50",
+    "lexicon_sha256": "6386d84f41b71e379d39553243fe885acc3ccbbb1abcba1b13b5887c83d14eb8",
+    "solutions_count": 2315,
+    "solutions_sha256": "7a5d1f1fa08fe4d676afffaf33a9c849db26d56321ee70be7fe1bcade4397003"
+  },
+  "manifest_schema_version": 2,
+  "model_identity": {
+    "adapter_identity": {
+      "adapter_config": {
+        "adapter_path": "artifacts/adapters/lfm2_350m_qlora_r1_dagger",
+        "batch_size": 8,
+        "config": "/Users/rshah/Downloads/wordle-lm/configs/lfm2_350m_qlora_r1_dagger.yaml",
+        "data": "artifacts/datasets/classic_sft_r1_dagger",
+        "fine_tune_type": "lora",
+        "grad_accumulation_steps": 1,
+        "grad_checkpoint": false,
+        "iters": 1200,
+        "learning_rate": 5e-05,
+        "lora_parameters": {
+          "dropout": 0.05,
+          "rank": 16,
+          "scale": 16
+        },
+        "lr_schedule": null,
+        "mask_prompt": true,
+        "max_seq_length": 256,
+        "model": "/Users/rshah/.cache/huggingface/hub/models--LiquidAI--LFM2.5-350M-MLX-4bit/snapshots/8188cd2d54e7a49544853ec017ae21c17f752fc5",
+        "num_layers": -1,
+        "optimizer": "adamw",
+        "optimizer_config": {
+          "adamw": {
+            "bias_correction": true,
+            "weight_decay": 0.01
+          }
+        },
+        "project_name": "wordle-lm-r1-dagger",
+        "report_to": null,
+        "resume_adapter_file": null,
+        "save_every": 100,
+        "seed": 42,
+        "steps_per_eval": 100,
+        "steps_per_report": 10,
+        "test": false,
+        "test_batches": 500,
+        "train": true,
+        "val_batches": 25
+      },
+      "adapter_config_sha256": "75702087f8e3137ad7a6b78758447a32aa2bbf7558dff559982950de8ea3e7cf",
+      "adapter_path": "artifacts/checkpoints/lfm2_350m_qlora_r1_step_1200",
+      "file_hashes_sha256": {
+        "adapter_config.json": "75702087f8e3137ad7a6b78758447a32aa2bbf7558dff559982950de8ea3e7cf",
+        "adapters.safetensors": "3282738319eb8ac219763c2f23b2396d59d98a56cfcd7c945ac37aad167dd8fa"
+      },
+      "weight_files": [
+        {
+          "filename": "adapters.safetensors",
+          "sha256": "3282738319eb8ac219763c2f23b2396d59d98a56cfcd7c945ac37aad167dd8fa",
+          "size_bytes": 24006114
+        }
+      ]
+    },
+    "adapter_path": "artifacts/checkpoints/lfm2_350m_qlora_r1_step_1200",
+    "architectures": [
+      "Lfm2ForCausalLM"
+    ],
+    "config_sha256": "9a8d76fffac255e7aeba7f154fd493e5b42c55b8bf150cc3478484adec6a98ed",
+    "declared_hidden_size": 1024,
+    "declared_num_hidden_layers": 16,
+    "declared_vocab_size": 65536,
+    "mlx_lm_version": "0.31.1",
+    "mlx_version": "0.31.1",
+    "model_path": "/Users/rshah/.cache/huggingface/hub/models--LiquidAI--LFM2.5-350M-MLX-4bit/snapshots/8188cd2d54e7a49544853ec017ae21c17f752fc5",
+    "model_type": "lfm2",
+    "quantization": {
+      "bits": 4,
+      "group_size": 64,
+      "mode": "affine"
+    },
+    "stated_param_range": "350M (per LiquidAI/LFM2.5-350M model name)",
+    "tokenizer_assets": [
+      {
+        "filename": "tokenizer.json",
+        "sha256": "df1d8d5ec5d091b460562ffd545e4a5e91d17d4a0db7ebe733be34ed374377bd",
+        "size_bytes": 4733389
+      },
+      {
+        "filename": "tokenizer_config.json",
+        "sha256": "75c287923e252b08b0a0f1c367bbe557ab23a681d0b71c5a34e0932ddbe2f5ee",
+        "size_bytes": 489
+      },
+      {
+        "filename": "generation_config.json",
+        "sha256": "1c72d35bb46c5102537eb114fea9a5c10ef928cc813401c3c12aef399c1f8e5d",
+        "size_bytes": 132
+      },
+      {
+        "filename": "chat_template.jinja",
+        "sha256": "21ccd660bfc9453da1de99dd3e0ac7fedcd3a08344289850cd8f39a4a55e8a96",
+        "size_bytes": 2554
+      }
+    ],
+    "weights_files": [
+      {
+        "filename": "model.safetensors",
+        "sha256": "f17b51362f7aa11a8dffafa6f44c625d5d695b2f76122eed11525104810ae809",
+        "size_bytes": 221809325
+      }
+    ]
+  },
+  "output_jsonl_sha256": "f8924c98bcc88630353d9e36c8cbc678303a21bf006b29dda5baaa330c4f27d5",
+  "prompt_mode": "raw-history",
+  "repeat_policy": "execute",
+  "rescue_policy": {
+    "semantics": "invalid_output_rescue: the student's classified output failed word-format or allowed-lexicon validation; the expert action is always executed instead. repeat_output_rescue: the student's classified output was a legal guess but repeated an already-executed guess and repeat_policy=rescue, so the expert action is executed instead. repeat_output_executed: the student's classified output was a legal repeated guess and repeat_policy=execute, so that repeated guess and its feedback are appended to observable history with executed_source=student_repeat. student_novel: the student's classified output was a legal, unguessed word and is executed as-is. A rescue is never counted as raw student behavior, and exactly one expert-label training example is recorded at every observed nonterminal state regardless of which behavior occurs.",
+    "version": 2
+  },
+  "seed": 42,
+  "source_split": "train",
+  "state_schema_version": 2,
+  "student_identity": {
+    "adapter_path": "artifacts/checkpoints/lfm2_350m_qlora_r1_step_1200",
+    "cache_enabled": true,
+    "cache_stats": {
+      "enabled": true,
+      "entries": 3735,
+      "hits": 5712,
+      "misses": 3735
+    },
+    "diagnostics_retained_count": 64,
+    "diagnostics_retention": "bounded",
+    "diagnostics_retention_mode": "bounded",
+    "kind": "model",
+    "model_path": "/Users/rshah/.cache/huggingface/hub/models--LiquidAI--LFM2.5-350M-MLX-4bit/snapshots/8188cd2d54e7a49544853ec017ae21c17f752fc5",
+    "provenance": "structured_generation"
+  },
+  "system_prompt_sha256": "49e841e3ebb4a54cc36436132a74b420b506f007ea158e3be05f9991a15c5553",
+  "targets": {
+    "count": 1620,
+    "sha256": "9126c0b32f850daa0141508c1ae80f9c852f2fdaecbc0c6be766ba74fb7927bc"
+  },
+  "total_expert_labels_emitted": 9447,
+  "unique_training_examples": 3735
+}
