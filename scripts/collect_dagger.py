@@ -29,6 +29,8 @@ from wordle_lm.patterns import load_or_build_matrix
 from wordle_lm.identity import gather_code_identity, gather_feedback_matrix_identity, gather_model_identity
 from wordle_lm.data import DEFAULT_PROMPT_MODE
 from wordle_lm.rollouts import (
+    REPEAT_POLICY_RESCUE,
+    VALID_REPEAT_POLICIES,
     load_target_list,
     validate_train_targets,
     collect_dagger_episodes,
@@ -59,11 +61,19 @@ def parse_args(argv=None):
     parser.add_argument('--endgame-threshold', type=int, default=15)
     parser.add_argument('--max-turns', type=int, default=6)
     parser.add_argument('--seed', type=int, default=42)
+    parser.add_argument(
+        '--repeat-policy',
+        choices=sorted(VALID_REPEAT_POLICIES),
+        default=REPEAT_POLICY_RESCUE,
+        help="How to handle a legal repeated student guess: 'rescue' (legacy/default) "
+             "executes the expert action; 'execute' appends the repeated guess and "
+             "feedback to history. Invalid outputs are always expert-rescued.",
+    )
 
     parser.add_argument('--student', choices=['expert-mirror', 'fixed-word', 'model'],
                          default='expert-mirror',
                          help="Student policy: 'expert-mirror' (deterministic no-rescue baseline), "
-                              "'fixed-word' (always emits --fixed-word, exercises repeat-rescue), "
+                              "'fixed-word' (always emits --fixed-word, exercises repeat handling), "
                               "or 'model' (real MlxWordlePolicy rollout; expensive, not run by default)")
     parser.add_argument('--fixed-word', default=None)
     parser.add_argument('--model-path', default=None)
@@ -171,7 +181,7 @@ def main(argv=None):
 
     episodes = collect_dagger_episodes(
         lex, expert_policy, student_select_fn, targets, max_turns=args.max_turns,
-        feedback_matrix=matrix,
+        feedback_matrix=matrix, repeat_policy=args.repeat_policy,
     )
     examples = aggregate_training_examples(episodes)
 
@@ -187,6 +197,7 @@ def main(argv=None):
             'target': ep['target'],
             'num_turns': ep['num_turns'],
             'attempts': ep['attempts'],
+            'repeat_policy': ep['repeat_policy'],
             'intervention_solved': ep['intervention_solved'],
             'rescue_free_solved': ep['rescue_free_solved'],
             'had_rescue': ep['had_rescue'],
@@ -217,6 +228,7 @@ def main(argv=None):
         model_identity=model_identity,
         feedback_matrix_identity=feedback_matrix_identity,
         code_identity=code_identity,
+        repeat_policy=args.repeat_policy,
     )
     atomic_write_json(manifest, args.manifest_output)
 

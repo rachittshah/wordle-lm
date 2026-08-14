@@ -14,6 +14,10 @@ BUILD_SCRIPT = REPO_ROOT / "scripts" / "build_mixed_dataset.py"
 sys.path.insert(0, str(REPO_ROOT / "src"))
 from wordle_lm.patterns import FeedbackMatrix  # noqa: E402
 from wordle_lm.prompts import SYSTEM_PROMPT  # noqa: E402
+from wordle_lm.rollouts import (  # noqa: E402
+    LEGACY_RESCUE_POLICY_SEMANTICS,
+    LEGACY_RESCUE_POLICY_VERSION,
+)
 
 
 class TestBuildMixedDatasetScript(unittest.TestCase):
@@ -48,7 +52,10 @@ class TestBuildMixedDatasetScript(unittest.TestCase):
         FeedbackMatrix(guesses, solutions, use_numpy=True).save(matrix_path)
         return manifest_path, valid_path, matrix_path
 
-    def _collect_dagger(self, tmpdir, manifest_path, prefix="dagger", word="abbey"):
+    def _collect_dagger(
+        self, tmpdir, manifest_path, prefix="dagger", word="abbey",
+        repeat_policy="rescue",
+    ):
         states = Path(tmpdir) / f"{prefix}_states.jsonl"
         episodes = Path(tmpdir) / f"{prefix}_episodes.jsonl"
         manifest = Path(tmpdir) / f"{prefix}_manifest.json"
@@ -76,6 +83,8 @@ class TestBuildMixedDatasetScript(unittest.TestCase):
                 str(manifest),
                 "--max-turns",
                 "3",
+                "--repeat-policy",
+                repeat_policy,
             ],
             capture_output=True,
             text=True,
@@ -207,6 +216,199 @@ class TestBuildMixedDatasetScript(unittest.TestCase):
             self.assertFalse(manifest["outputs"]["test"]["present"])
             self.assertEqual(manifest["test_examples_read"], 0)
 
+    def test_schema_v1_collection_is_accepted_as_implicit_rescue(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            manifest_path, _, matrix_path = self._prepare_inputs(tmpdir)
+            states, dagger_manifest_path = self._collect_dagger(tmpdir, manifest_path)
+            dagger_manifest = json.loads(dagger_manifest_path.read_text())
+            dagger_manifest["manifest_schema_version"] = 1
+            dagger_manifest.pop("repeat_policy")
+            dagger_manifest["cli_args"].pop("repeat_policy")
+            # Schema-v1 policy text remains historical provenance; policy
+            # resolution is intentionally the implicit legacy rescue mode.
+            dagger_manifest["rescue_policy"] = {
+                "version": LEGACY_RESCUE_POLICY_VERSION,
+                "semantics": LEGACY_RESCUE_POLICY_SEMANTICS,
+            }
+            dagger_manifest_path.write_text(json.dumps(dagger_manifest))
+
+            result, output_dir = self._build(
+                tmpdir,
+                manifest_path,
+                matrix_path,
+                states,
+                dagger_manifest_path,
+                name="legacy-v1",
+            )
+            self.assertEqual(result.returncode, 0, msg=result.stderr)
+            self.assertTrue((output_dir / "manifest.json").exists())
+
+    def test_r1_builder_rejects_execute_mode_collection(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            manifest_path, _, matrix_path = self._prepare_inputs(tmpdir)
+            states, dagger_manifest_path = self._collect_dagger(
+                tmpdir, manifest_path, repeat_policy="execute"
+            )
+            result, output_dir = self._build(
+                tmpdir,
+                manifest_path,
+                matrix_path,
+                states,
+                dagger_manifest_path,
+                name="wrong-builder",
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("r2 package builder", result.stderr)
+            self.assertFalse(output_dir.exists())
+
+    def test_manifest_behavior_totals_must_match_summed_states(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            manifest_path, _, matrix_path = self._prepare_inputs(tmpdir)
+            states, dagger_manifest_path = self._collect_dagger(tmpdir, manifest_path)
+            dagger_manifest = json.loads(dagger_manifest_path.read_text())
+            behavior = next(iter(dagger_manifest["behavior_counts"]))
+            dagger_manifest["behavior_counts"][behavior] += 1
+            dagger_manifest_path.write_text(json.dumps(dagger_manifest))
+
+            result, output_dir = self._build(
+                tmpdir,
+                manifest_path,
+                matrix_path,
+                states,
+                dagger_manifest_path,
+                name="bad-behavior-totals",
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("behavior_counts do not match", result.stderr)
+            self.assertFalse(output_dir.exists())
+
+    def test_execute_action_must_be_a_guess_already_in_history(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            manifest_path, _, matrix_path = self._prepare_inputs(tmpdir)
+            states, dagger_manifest_path = self._collect_dagger(
+                tmpdir, manifest_path, repeat_policy="execute"
+            )
+            records = [json.loads(line) for line in states.read_text().splitlines()]
+            repeated = next(
+                record for record in records
+                if record["behavior_counts"].get("repeat_output_executed", 0) > 0
+            )
+            repeat_count = repeated["behavior_counts"]["repeat_output_executed"]
+            repeated["executed_action_counts"] = {"stone": repeat_count}
+            states.write_text(
+                "".join(json.dumps(record, sort_keys=True) + "\n" for record in records)
+            )
+            dagger_manifest = json.loads(dagger_manifest_path.read_text())
+            dagger_manifest["output_jsonl_sha256"] = hashlib.sha256(
+                states.read_bytes()
+            ).hexdigest()
+            dagger_manifest_path.write_text(json.dumps(dagger_manifest))
+
+            result, output_dir = self._build(
+                tmpdir,
+                manifest_path,
+                matrix_path,
+                states,
+                dagger_manifest_path,
+                name="bad-repeat-action",
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("executed-action/history semantics disagree", result.stderr)
+            self.assertFalse(output_dir.exists())
+
+    def test_rescue_action_must_equal_teacher_action(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            manifest_path, _, matrix_path = self._prepare_inputs(tmpdir)
+            states, dagger_manifest_path = self._collect_dagger(tmpdir, manifest_path)
+            records = [json.loads(line) for line in states.read_text().splitlines()]
+            rescued = next(
+                record for record in records
+                if record["behavior_counts"].get("repeat_output_rescue", 0) > 0
+            )
+            replacement = next(
+                word
+                for word in self.guesses_path.read_text().splitlines()
+                if word not in rescued["guesses"] and word != rescued["teacher_action"]
+            )
+            action_counts = dict(rescued["executed_action_counts"])
+            teacher_count = action_counts.pop(rescued["teacher_action"])
+            action_counts[replacement] = action_counts.get(replacement, 0) + teacher_count
+            rescued["executed_action_counts"] = action_counts
+            states.write_text(
+                "".join(json.dumps(record, sort_keys=True) + "\n" for record in records)
+            )
+            dagger_manifest = json.loads(dagger_manifest_path.read_text())
+            dagger_manifest["output_jsonl_sha256"] = hashlib.sha256(
+                states.read_bytes()
+            ).hexdigest()
+            dagger_manifest_path.write_text(json.dumps(dagger_manifest))
+
+            result, output_dir = self._build(
+                tmpdir,
+                manifest_path,
+                matrix_path,
+                states,
+                dagger_manifest_path,
+                name="bad-rescue-action",
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("teacher-action execution count disagrees", result.stderr)
+            self.assertFalse(output_dir.exists())
+
+    def test_episode_link_must_be_consistent_with_replayed_candidates(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            manifest_path, _, matrix_path = self._prepare_inputs(tmpdir)
+            states, dagger_manifest_path = self._collect_dagger(tmpdir, manifest_path)
+            records = [json.loads(line) for line in states.read_text().splitlines()]
+            singleton = next(
+                record for record in records
+                if record["candidate_count"] == 1 and len(record["episodes"]) == 1
+            )
+            train_targets = ["eerie", "robot", "speed"]
+            singleton["episodes"] = [
+                next(target for target in train_targets if target not in singleton["episodes"])
+            ]
+            states.write_text(
+                "".join(json.dumps(record, sort_keys=True) + "\n" for record in records)
+            )
+            dagger_manifest = json.loads(dagger_manifest_path.read_text())
+            dagger_manifest["output_jsonl_sha256"] = hashlib.sha256(
+                states.read_bytes()
+            ).hexdigest()
+            dagger_manifest_path.write_text(json.dumps(dagger_manifest))
+
+            result, output_dir = self._build(
+                tmpdir,
+                manifest_path,
+                matrix_path,
+                states,
+                dagger_manifest_path,
+                name="bad-episode-link",
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("inconsistent with its replayed candidate set", result.stderr)
+            self.assertFalse(output_dir.exists())
+
+    def test_boolean_manifest_schema_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            manifest_path, _, matrix_path = self._prepare_inputs(tmpdir)
+            states, dagger_manifest_path = self._collect_dagger(tmpdir, manifest_path)
+            dagger_manifest = json.loads(dagger_manifest_path.read_text())
+            dagger_manifest["manifest_schema_version"] = True
+            dagger_manifest_path.write_text(json.dumps(dagger_manifest))
+
+            result, output_dir = self._build(
+                tmpdir,
+                manifest_path,
+                matrix_path,
+                states,
+                dagger_manifest_path,
+                name="bool-schema",
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("Unsupported DAgger collection", result.stderr)
+            self.assertFalse(output_dir.exists())
+
     def test_swapped_states_file_fails_before_output(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             manifest_path, _, matrix_path = self._prepare_inputs(tmpdir)
@@ -297,7 +499,7 @@ class TestBuildMixedDatasetScript(unittest.TestCase):
                 name="partial",
             )
             self.assertNotEqual(result.returncode, 0)
-            self.assertIn("root linked to every train target", result.stderr)
+            self.assertIn("episode linkage count", result.stderr)
             self.assertFalse(output_dir.exists())
 
 

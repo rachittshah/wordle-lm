@@ -14,11 +14,11 @@ from wordle_lm.rollouts import (
     validate_train_targets,
     deterministic_weighted_sample,
     BEHAVIOR_INVALID_RESCUE,
+    BEHAVIOR_REPEAT_EXECUTED,
     BEHAVIOR_REPEAT_RESCUE,
     BEHAVIOR_STUDENT_NOVEL,
+    REPEAT_POLICY_EXECUTE,
 )
-from wordle_lm.data import sha256_targets
-
 FIXTURES = Path(__file__).parent / 'fixtures'
 DATASET_MANIFEST_PATH = FIXTURES / 'dataset_manifest.json'
 
@@ -124,6 +124,77 @@ class TestRunDaggerEpisode(unittest.TestCase):
         self.assertLessEqual(len(result['attempts']), 3)
         self.assertTrue(result['solved'] or len(result['attempts']) == 3)
 
+    def test_repeat_output_can_be_executed_into_observable_history(self):
+        student = FakeStudent(['abbey', 'abbey', 'abbey'])
+        result = run_dagger_episode(
+            self.lex,
+            self.expert,
+            student,
+            'eerie',
+            max_turns=3,
+            repeat_policy=REPEAT_POLICY_EXECUTE,
+        )
+
+        first, second, third = result['attempts']
+        self.assertEqual(first['behavior'], BEHAVIOR_STUDENT_NOVEL)
+        self.assertEqual(second['behavior'], BEHAVIOR_REPEAT_EXECUTED)
+        self.assertEqual(second['executed_action'], 'abbey')
+        self.assertEqual(second['executed_source'], 'student_repeat')
+        self.assertEqual(second['repeat_policy'], REPEAT_POLICY_EXECUTE)
+        self.assertEqual(first['feedback'], second['feedback'])
+        # The next teacher-labelled state contains the repeat instead of an
+        # expert rescue, which is the r2 history-conditioning intervention.
+        self.assertEqual(
+            result['training_examples'][2]['guesses'],
+            ['abbey', 'abbey'],
+        )
+        self.assertEqual(
+            result['training_examples'][2]['feedbacks'],
+            [first['feedback'], second['feedback']],
+        )
+        # Replaying an identical legal guess/feedback pair is idempotent for
+        # candidates even though it creates a distinct observable history.
+        self.assertEqual(
+            result['training_examples'][1]['candidate_sha256'],
+            result['training_examples'][2]['candidate_sha256'],
+        )
+        self.assertEqual(
+            result['training_examples'][1]['candidate_count'],
+            result['training_examples'][2]['candidate_count'],
+        )
+        self.assertEqual(third['executed_source'], 'student_repeat')
+        self.assertFalse(result['had_rescue'])
+        self.assertEqual(result['rescue_count'], 0)
+
+    def test_invalid_output_is_still_rescued_under_execute_policy(self):
+        student = FakeStudent(['???'])
+        result = run_dagger_episode(
+            self.lex,
+            self.expert,
+            student,
+            'eerie',
+            max_turns=1,
+            repeat_policy=REPEAT_POLICY_EXECUTE,
+        )
+        attempt = result['attempts'][0]
+        self.assertEqual(attempt['behavior'], BEHAVIOR_INVALID_RESCUE)
+        self.assertEqual(attempt['executed_source'], 'expert_rescue')
+        self.assertEqual(attempt['executed_action'], attempt['expert_action'])
+
+    def test_unknown_repeat_policy_hard_fails_before_student_call(self):
+        student = FakeStudent(['abbey'])
+        with self.assertRaisesRegex(ValueError, 'repeat_policy'):
+            run_dagger_episode(
+                self.lex, self.expert, student, 'eerie', repeat_policy='unknown'
+            )
+        self.assertEqual(student.calls, 0)
+
+        with self.assertRaisesRegex(ValueError, 'repeat_policy'):
+            run_dagger_episode(
+                self.lex, self.expert, student, 'eerie', repeat_policy=[]
+            )
+        self.assertEqual(student.calls, 0)
+
     def test_novel_legal_action_is_executed_as_student_and_advances_state(self):
         student = FakeStudent(['abbey'])
         result = run_dagger_episode(self.lex, self.expert, student, 'eerie', max_turns=1)
@@ -202,6 +273,27 @@ class TestAggregateTrainingExamples(unittest.TestCase):
         examples = aggregate_training_examples(episodes)
         keys = [(e['state_hash'], e['teacher_action']) for e in examples]
         self.assertEqual(keys, sorted(keys))
+
+    def test_repeat_execution_aggregation_preserves_behavior_and_source(self):
+        student = FakeStudent(['abbey', 'abbey'])
+        episodes = collect_dagger_episodes(
+            self.lex,
+            self.expert,
+            student,
+            ['eerie'],
+            max_turns=2,
+            repeat_policy=REPEAT_POLICY_EXECUTE,
+        )
+        examples = aggregate_training_examples(episodes)
+        repeated_state = next(example for example in examples if example['turn'] == 1)
+        self.assertEqual(
+            repeated_state['behavior_counts'],
+            {BEHAVIOR_REPEAT_EXECUTED: 1},
+        )
+        self.assertEqual(
+            repeated_state['executed_source_counts'],
+            {'student_repeat': 1},
+        )
 
 
 class RepeatingExpert:
@@ -298,7 +390,9 @@ class TestHonestOutcomeFields(unittest.TestCase):
     def test_fully_rescue_free_student_trajectory(self):
         # Mirror the expert exactly: always novel, legal, unseen -> never rescued.
         mirror = ExpertPolicy(self.lex)
-        student = lambda guesses, feedbacks, candidates, allowed: mirror.choose_guess(candidates, allowed)
+        def student(guesses, feedbacks, candidates, allowed):
+            return mirror.choose_guess(candidates, allowed)
+
         result = run_dagger_episode(self.lex, self.expert, student, 'eerie', max_turns=6)
         self.assertFalse(result['had_rescue'])
         self.assertEqual(result['rescue_count'], 0)
@@ -333,6 +427,32 @@ class TestHonestOutcomeFields(unittest.TestCase):
         self.assertIn('rescue_free_solved', outcomes)
         self.assertIn('intervention_solved', outcomes)
         self.assertIn('total_rescue_count', outcomes)
+
+    def test_manifest_rejects_mislabeled_episode_policy(self):
+        from wordle_lm.rollouts import build_collection_manifest
+        student = FakeStudent(['abbey'])
+        episodes = collect_dagger_episodes(
+            self.lex, self.expert, student, ['eerie'], max_turns=1
+        )
+        episodes[0]['repeat_policy'] = REPEAT_POLICY_EXECUTE
+        examples = aggregate_training_examples(episodes)
+        with tempfile.TemporaryDirectory() as tmpdir:
+            out_path = Path(tmpdir) / 'out.jsonl'
+            out_path.write_text('')
+            with self.assertRaisesRegex(ValueError, 'Episode 0 repeat_policy'):
+                build_collection_manifest(
+                    seed=1, cli_args={}, lexicon=self.lex, targets=['eerie'],
+                    examples=examples, episodes=episodes,
+                    student_identity={'kind': 'fixed'}, source_split='train',
+                    output_jsonl_path=out_path,
+                    dataset_provenance={
+                        'manifest_path': 'x', 'manifest_sha256': 'x',
+                        'train_targets': [], 'valid_targets': [], 'test_targets': [],
+                        'intersections': {
+                            'train_valid': [], 'train_test': [], 'valid_test': [],
+                        },
+                    },
+                )
 
 
 class TestAggregateFailsClosedOnConflict(unittest.TestCase):

@@ -11,9 +11,9 @@ hash from an optional dataset manifest.
 At every actually-observed nonterminal state, exactly one positive expert
 ("teacher") label is recorded, computed purely from observable
 guess/feedback history (never the target). A student policy's raw output
-is then classified and either executed as a novel off-policy action
-(when it is a legal, unguessed word) or replaced by the expert's rescue
-action (when it is invalid or a repeat), so every game always advances.
+is then classified. Novel legal guesses are executed, invalid outputs are
+always replaced by the expert's rescue action, and legal repeats are either
+rescued (the legacy/default policy) or executed into history (opt-in).
 Rescued attempts are never counted as raw student behavior.
 """
 import json
@@ -21,7 +21,7 @@ import os
 import random
 import tempfile
 from collections import defaultdict
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Optional
 
@@ -34,19 +34,24 @@ from .prompts import PromptBuilder
 
 BEHAVIOR_INVALID_RESCUE = 'invalid_output_rescue'
 BEHAVIOR_REPEAT_RESCUE = 'repeat_output_rescue'
+BEHAVIOR_REPEAT_EXECUTED = 'repeat_output_executed'
 BEHAVIOR_STUDENT_NOVEL = 'student_novel'
 
 RESCUE_BEHAVIORS = frozenset({BEHAVIOR_INVALID_RESCUE, BEHAVIOR_REPEAT_RESCUE})
 
+REPEAT_POLICY_RESCUE = 'rescue'
+REPEAT_POLICY_EXECUTE = 'execute'
+VALID_REPEAT_POLICIES = frozenset({REPEAT_POLICY_RESCUE, REPEAT_POLICY_EXECUTE})
+
 # Bump whenever the collection manifest's shape/bound-identity-fields change.
-COLLECTION_MANIFEST_SCHEMA_VERSION = 1
-SUPPORTED_COLLECTION_MANIFEST_SCHEMA_VERSIONS = frozenset({COLLECTION_MANIFEST_SCHEMA_VERSION})
+COLLECTION_MANIFEST_SCHEMA_VERSION = 2
+SUPPORTED_COLLECTION_MANIFEST_SCHEMA_VERSIONS = frozenset({1, COLLECTION_MANIFEST_SCHEMA_VERSION})
 
 # Versioned, explicit intervention/rescue policy semantics bound into every
 # collection manifest (see `_classify_student_output` / `_honest_outcome_fields`
 # for the actual implementation this describes).
-RESCUE_POLICY_VERSION = 1
-RESCUE_POLICY_SEMANTICS = (
+LEGACY_RESCUE_POLICY_VERSION = 1
+LEGACY_RESCUE_POLICY_SEMANTICS = (
     "invalid_output_rescue: the student's classified output failed word-format or "
     "allowed-lexicon validation; the expert action is executed instead. "
     "repeat_output_rescue: the student's classified output was a legal guess but "
@@ -55,6 +60,20 @@ RESCUE_POLICY_SEMANTICS = (
     "word and is executed as-is. A rescue is never counted as raw student behavior, and "
     "exactly one expert-label training example is recorded at every observed "
     "nonterminal state regardless of which behavior occurs."
+)
+RESCUE_POLICY_VERSION = 2
+RESCUE_POLICY_SEMANTICS = (
+    "invalid_output_rescue: the student's classified output failed word-format or "
+    "allowed-lexicon validation; the expert action is always executed instead. "
+    "repeat_output_rescue: the student's classified output was a legal guess but "
+    "repeated an already-executed guess and repeat_policy=rescue, so the expert action "
+    "is executed instead. repeat_output_executed: the student's classified output was "
+    "a legal repeated guess and repeat_policy=execute, so that repeated guess and its "
+    "feedback are appended to observable history with executed_source=student_repeat. "
+    "student_novel: the student's classified output was a legal, unguessed word and is "
+    "executed as-is. A rescue is never counted as raw student behavior, and exactly one "
+    "expert-label training example is recorded at every observed nonterminal state "
+    "regardless of which behavior occurs."
 )
 
 # Honest, non-solved-shaped intervention/rollout outcome enums (section 3).
@@ -112,6 +131,24 @@ def _normalize_student_proposal(raw_result):
         outer_whitespace_changed=False,
         proposal_source=PROPOSAL_SOURCE_LEGACY_STRIPPED,
     )
+
+
+def _stable_generation_record(generation_record):
+    """
+    Return deterministic generation provenance for a persisted rollout.
+
+    Wall-clock latency remains available through the model policy's bounded
+    in-memory diagnostics, but it is not part of model behavior and would make
+    otherwise identical episode JSONL differ across reruns.
+    """
+    if generation_record is None:
+        return None
+    if not isinstance(generation_record, dict):
+        raise ValueError("StudentProposal.generation_record must be a dict or None")
+    return {
+        key: value for key, value in generation_record.items()
+        if key != 'elapsed_s'
+    }
 
 
 def _candidate_sha256(candidates):
@@ -193,13 +230,26 @@ def validate_train_targets(source_split, dataset_manifest_path, lexicon, targets
 # Single-episode DAgger rollout
 # --------------------------------------------------------------------------
 
-def _classify_student_output(classified_output, lexicon, seen_valid_guesses, expert_action):
+def _validate_repeat_policy(repeat_policy):
+    if not isinstance(repeat_policy, str) or repeat_policy not in VALID_REPEAT_POLICIES:
+        raise ValueError(
+            f"repeat_policy must be one of {sorted(VALID_REPEAT_POLICIES)!r}, "
+            f"got {repeat_policy!r}"
+        )
+    return repeat_policy
+
+
+def _classify_student_output(
+    classified_output, lexicon, seen_valid_guesses, expert_action,
+    repeat_policy=REPEAT_POLICY_RESCUE,
+):
     """
     Classify a student's stripped/classified output and decide what action
     actually executes. Never receives or inspects raw (unstripped) output.
 
     Returns (behavior, executed_action, diagnostic_or_None).
     """
+    _validate_repeat_policy(repeat_policy)
     if not isinstance(classified_output, str):
         return (
             BEHAVIOR_INVALID_RESCUE, expert_action,
@@ -218,6 +268,12 @@ def _classify_student_output(classified_output, lexicon, seen_valid_guesses, exp
             f"not in allowed lexicon: {classified_output!r}",
         )
     if classified_output in seen_valid_guesses:
+        if repeat_policy == REPEAT_POLICY_EXECUTE:
+            return (
+                BEHAVIOR_REPEAT_EXECUTED, classified_output,
+                f"legal repeat executed under repeat_policy='execute': "
+                f"{classified_output!r}",
+            )
         return (
             BEHAVIOR_REPEAT_RESCUE, expert_action,
             f"repeat of previous valid guess in this episode: {classified_output!r}",
@@ -225,8 +281,11 @@ def _classify_student_output(classified_output, lexicon, seen_valid_guesses, exp
     return BEHAVIOR_STUDENT_NOVEL, classified_output, None
 
 
-def run_dagger_episode(lexicon, expert_policy, student_select_fn, target, max_turns=6,
-                        prompt_builder=None, feedback_matrix=None, allowed_guesses_cache=None):
+def run_dagger_episode(
+    lexicon, expert_policy, student_select_fn, target, max_turns=6,
+    prompt_builder=None, feedback_matrix=None, allowed_guesses_cache=None,
+    repeat_policy=REPEAT_POLICY_RESCUE,
+):
     """
     Run one closed-loop DAgger episode against `target`.
 
@@ -247,8 +306,9 @@ def run_dagger_episode(lexicon, expert_policy, student_select_fn, target, max_tu
     One positive expert-label training example is recorded from this
     observable state only. If the student's raw output is a novel, legal,
     unguessed word, it is executed and the episode continues from that
-    authentic off-policy state. Otherwise the expert's action is executed
-    instead (a "rescue"), which is never counted as raw student behavior.
+    authentic off-policy state. Invalid outputs always execute the expert's
+    rescue. A legal repeat is rescued under the default ``rescue`` policy or
+    executed and appended to history under the opt-in ``execute`` policy.
     After every executed action, the resulting feedback is independently
     re-verified (via `feedback_matrix` when supplied, else exact `score()`),
     and the resulting candidate set is independently re-derived and checked
@@ -259,6 +319,7 @@ def run_dagger_episode(lexicon, expert_policy, student_select_fn, target, max_tu
     state), honest outcome fields (see `_honest_outcome_fields`), and
     'num_turns'.
     """
+    _validate_repeat_policy(repeat_policy)
     if target not in lexicon.solutions:
         raise ValueError(f"Target not a valid solution: {target}")
 
@@ -323,12 +384,18 @@ def run_dagger_episode(lexicon, expert_policy, student_select_fn, target, max_tu
         )
 
         behavior, executed_action, diagnostic = _classify_student_output(
-            proposal.classified_output, lexicon, seen_valid_guesses, expert_action
+            proposal.classified_output, lexicon, seen_valid_guesses, expert_action,
+            repeat_policy=repeat_policy,
         )
 
         feedback = score(executed_action, target)
         _verify_feedback(executed_action, target, feedback, feedback_matrix=feedback_matrix)
-        executed_source = 'student' if behavior == BEHAVIOR_STUDENT_NOVEL else 'expert_rescue'
+        if behavior == BEHAVIOR_STUDENT_NOVEL:
+            executed_source = 'student'
+        elif behavior == BEHAVIOR_REPEAT_EXECUTED:
+            executed_source = 'student_repeat'
+        else:
+            executed_source = 'expert_rescue'
 
         attempts.append({
             'turn': turn,
@@ -338,8 +405,9 @@ def run_dagger_episode(lexicon, expert_policy, student_select_fn, target, max_tu
             'raw_output_available': proposal.raw_output_available,
             'outer_whitespace_changed': proposal.outer_whitespace_changed,
             'proposal_source': proposal.proposal_source,
-            'generation_record': proposal.generation_record,
+            'generation_record': _stable_generation_record(proposal.generation_record),
             'behavior': behavior,
+            'repeat_policy': repeat_policy,
             'executed_action': executed_action,
             'executed_source': executed_source,
             'expert_action': expert_action,
@@ -370,6 +438,7 @@ def run_dagger_episode(lexicon, expert_policy, student_select_fn, target, max_tu
         'target': target,
         'attempts': attempts,
         'training_examples': training_examples,
+        'repeat_policy': repeat_policy,
         'solved': solved,
         'num_turns': len(attempts),
     }
@@ -404,9 +473,12 @@ def _honest_outcome_fields(attempts, solved):
     }
 
 
-def collect_dagger_episodes(lexicon, expert_policy, student_select_fn, targets, max_turns=6,
-                             feedback_matrix=None):
+def collect_dagger_episodes(
+    lexicon, expert_policy, student_select_fn, targets, max_turns=6,
+    feedback_matrix=None, repeat_policy=REPEAT_POLICY_RESCUE,
+):
     """Run one DAgger episode per target, in the given (already-validated) order."""
+    _validate_repeat_policy(repeat_policy)
     builder = PromptBuilder(mode=DEFAULT_PROMPT_MODE)
     allowed_guesses_cache = lexicon.sorted_guesses()
     return [
@@ -414,6 +486,7 @@ def collect_dagger_episodes(lexicon, expert_policy, student_select_fn, targets, 
             lexicon, expert_policy, student_select_fn, target,
             max_turns=max_turns, prompt_builder=builder,
             feedback_matrix=feedback_matrix, allowed_guesses_cache=allowed_guesses_cache,
+            repeat_policy=repeat_policy,
         )
         for target in targets
     ]
@@ -620,7 +693,7 @@ def build_collection_manifest(*, seed, cli_args, lexicon, targets, examples, epi
                                dataset_provenance, episodes_jsonl_path=None,
                                prompt_mode=DEFAULT_PROMPT_MODE, decode_config=None,
                                model_identity=None, feedback_matrix_identity=None,
-                               code_identity=None):
+                               code_identity=None, repeat_policy=REPEAT_POLICY_RESCUE):
     """
     Build the auditable manifest for a completed DAgger collection run.
 
@@ -632,9 +705,30 @@ def build_collection_manifest(*, seed, cli_args, lexicon, targets, examples, epi
     the caller for a 'model'-student collection); and read-only code (git)
     identity.
     """
+    _validate_repeat_policy(repeat_policy)
+    manifest_cli_args = dict(cli_args)
+    cli_repeat_policy = manifest_cli_args.get('repeat_policy')
+    if cli_repeat_policy is None:
+        manifest_cli_args['repeat_policy'] = repeat_policy
+    elif cli_repeat_policy != repeat_policy:
+        raise ValueError(
+            "cli_args.repeat_policy disagrees with the collection repeat_policy: "
+            f"{cli_repeat_policy!r} vs {repeat_policy!r}"
+        )
     behavior_totals = defaultdict(int)
-    for episode in episodes:
+    for episode_index, episode in enumerate(episodes):
+        if episode.get('repeat_policy') != repeat_policy:
+            raise ValueError(
+                f"Episode {episode_index} repeat_policy disagrees with the collection policy: "
+                f"{episode.get('repeat_policy')!r} vs {repeat_policy!r}"
+            )
         for attempt in episode['attempts']:
+            if attempt.get('repeat_policy') != repeat_policy:
+                raise ValueError(
+                    f"Episode {episode_index} attempt {attempt.get('turn')!r} repeat_policy "
+                    f"disagrees with the collection policy: "
+                    f"{attempt.get('repeat_policy')!r} vs {repeat_policy!r}"
+                )
             behavior_totals[attempt['behavior']] += 1
 
     rescued_solved = sum(1 for ep in episodes if ep['intervention_solved'])
@@ -646,12 +740,13 @@ def build_collection_manifest(*, seed, cli_args, lexicon, targets, examples, epi
         'manifest_schema_version': COLLECTION_MANIFEST_SCHEMA_VERSION,
         'seed': seed,
         'source_split': source_split,
-        'cli_args': cli_args,
+        'cli_args': manifest_cli_args,
         'lexicon_manifest': lexicon.manifest(),
         'system_prompt_sha256': system_prompt_sha256(),
         'state_schema_version': STATE_SCHEMA_VERSION,
         'prompt_mode': prompt_mode,
         'decode_config': decode_config,
+        'repeat_policy': repeat_policy,
         'rescue_policy': {
             'version': RESCUE_POLICY_VERSION,
             'semantics': RESCUE_POLICY_SEMANTICS,
@@ -685,6 +780,7 @@ def build_collection_manifest(*, seed, cli_args, lexicon, targets, examples, epi
             'intervention_solved': rescued_solved,
             'games_with_rescue': games_with_rescue,
             'total_rescue_count': total_rescue_count,
+            'total_executed_repeat_count': behavior_totals[BEHAVIOR_REPEAT_EXECUTED],
             'unsolved': sum(1 for ep in episodes if not ep['solved']),
         },
         'student_identity': student_identity,
@@ -727,11 +823,44 @@ def validate_dagger_states_against_manifest(dagger_examples, dagger_manifest, le
     inputs.
     """
     schema_version = dagger_manifest.get('manifest_schema_version')
-    if schema_version not in SUPPORTED_COLLECTION_MANIFEST_SCHEMA_VERSIONS:
+    if (
+        not isinstance(schema_version, int)
+        or isinstance(schema_version, bool)
+        or schema_version not in SUPPORTED_COLLECTION_MANIFEST_SCHEMA_VERSIONS
+    ):
         raise ValueError(
             f"Unsupported DAgger collection manifest_schema_version: {schema_version!r} "
             f"(supported: {sorted(SUPPORTED_COLLECTION_MANIFEST_SCHEMA_VERSIONS)})"
         )
+
+    rescue_policy = dagger_manifest.get('rescue_policy') or {}
+    if schema_version == 1:
+        if rescue_policy.get('version') != LEGACY_RESCUE_POLICY_VERSION:
+            raise ValueError(
+                "Schema-v1 DAgger manifest rescue_policy version is not the legacy "
+                f"repeat-rescue policy: {rescue_policy.get('version')!r}"
+            )
+        if rescue_policy.get('semantics') != LEGACY_RESCUE_POLICY_SEMANTICS:
+            raise ValueError(
+                "Schema-v1 DAgger manifest rescue_policy semantics do not match the "
+                "legacy repeat-rescue contract"
+            )
+        repeat_policy = REPEAT_POLICY_RESCUE
+    else:
+        repeat_policy = _validate_repeat_policy(dagger_manifest.get('repeat_policy'))
+        cli_repeat_policy = (dagger_manifest.get('cli_args') or {}).get('repeat_policy')
+        if cli_repeat_policy != repeat_policy:
+            raise ValueError(
+                "DAgger manifest repeat_policy disagrees with cli_args.repeat_policy: "
+                f"{repeat_policy!r} vs {cli_repeat_policy!r}"
+            )
+        if rescue_policy.get('version') != RESCUE_POLICY_VERSION:
+            raise ValueError(
+                "DAgger manifest rescue_policy version does not match current semantics: "
+                f"{rescue_policy.get('version')!r} != {RESCUE_POLICY_VERSION!r}"
+            )
+        if rescue_policy.get('semantics') != RESCUE_POLICY_SEMANTICS:
+            raise ValueError("DAgger manifest rescue_policy semantics do not match current semantics")
 
     if dagger_manifest.get('source_split') != 'train':
         raise ValueError(
@@ -784,6 +913,7 @@ def validate_dagger_states_against_manifest(dagger_examples, dagger_manifest, le
     allowed_guesses = set(lexicon.allowed_guesses)
 
     seen_hashes = set()
+    observed_behavior_totals = defaultdict(int)
     for record in dagger_examples:
         state_hash = record.get('state_hash')
 
@@ -809,6 +939,11 @@ def validate_dagger_states_against_manifest(dagger_examples, dagger_manifest, le
                 f"State hash does not recompute from stored guesses/feedbacks: "
                 f"declared={state_hash!r} recomputed={recomputed_hash!r}"
             )
+        if repeat_policy == REPEAT_POLICY_RESCUE and len(guesses) != len(set(guesses)):
+            raise ValueError(
+                f"State {state_hash!r} contains duplicate executed guesses under "
+                "repeat_policy='rescue'"
+            )
 
         expected_prompt = builder.build_raw_history_prompt(guesses, feedbacks)
         if expected_prompt != record.get('raw_prompt'):
@@ -826,6 +961,23 @@ def validate_dagger_states_against_manifest(dagger_examples, dagger_manifest, le
         replayed_candidates = reconstruct_candidates(lexicon, guesses, feedbacks)
         if not replayed_candidates:
             raise ValueError(f"State {state_hash!r} replays to an empty candidate set")
+
+        episodes = record.get('episodes')
+        if (
+            not isinstance(episodes, list)
+            or any(not isinstance(target, str) for target in episodes)
+            or episodes != sorted(set(episodes))
+        ):
+            raise ValueError(
+                f"State {state_hash!r} episodes must be a sorted, duplicate-free list "
+                "of target strings"
+            )
+        incompatible_targets = sorted(set(episodes) - set(replayed_candidates))
+        if incompatible_targets:
+            raise ValueError(
+                f"State {state_hash!r} links episode targets inconsistent with its "
+                f"replayed candidate set: {incompatible_targets!r}"
+            )
 
         expected_candidate_count = len(replayed_candidates)
         expected_candidate_sha256 = _candidate_sha256(replayed_candidates)
@@ -846,22 +998,119 @@ def validate_dagger_states_against_manifest(dagger_examples, dagger_manifest, le
                 f"State {state_hash!r} teacher_action {teacher_action!r} is not a legal "
                 f"allowed guess"
             )
+        if teacher_action in guesses:
+            raise ValueError(
+                f"State {state_hash!r} teacher_action {teacher_action!r} repeats an "
+                "already-executed guess"
+            )
 
         occurrence_count = record.get('occurrence_count')
         if not isinstance(occurrence_count, int) or isinstance(occurrence_count, bool) or occurrence_count < 1:
             raise ValueError(f"State {state_hash!r} has an invalid occurrence_count: {occurrence_count!r}")
+        if len(episodes) != occurrence_count:
+            raise ValueError(
+                f"State {state_hash!r} episode linkage count {len(episodes)!r} does not "
+                f"equal occurrence_count {occurrence_count!r}"
+            )
 
         behavior_counts = record.get('behavior_counts') or {}
+        allowed_behaviors = {
+            BEHAVIOR_INVALID_RESCUE,
+            BEHAVIOR_REPEAT_RESCUE,
+            BEHAVIOR_REPEAT_EXECUTED,
+            BEHAVIOR_STUDENT_NOVEL,
+        }
+        unknown_behaviors = set(behavior_counts) - allowed_behaviors
+        if unknown_behaviors:
+            raise ValueError(
+                f"State {state_hash!r} has unknown behavior keys: "
+                f"{sorted(unknown_behaviors)!r}"
+            )
         for behavior, count in behavior_counts.items():
             if not isinstance(count, int) or isinstance(count, bool) or count < 0:
                 raise ValueError(
                     f"State {state_hash!r} has an invalid behavior_counts[{behavior!r}]: {count!r}"
                 )
+            observed_behavior_totals[behavior] += count
         behavior_sum = sum(behavior_counts.values())
         if behavior_sum != occurrence_count:
             raise ValueError(
                 f"State {state_hash!r} behavior_counts sum {behavior_sum!r} does not equal "
                 f"occurrence_count {occurrence_count!r}"
+            )
+
+        repeat_rescue_count = behavior_counts.get(BEHAVIOR_REPEAT_RESCUE, 0)
+        repeat_executed_count = behavior_counts.get(BEHAVIOR_REPEAT_EXECUTED, 0)
+        if repeat_policy == REPEAT_POLICY_RESCUE and repeat_executed_count:
+            raise ValueError(
+                f"State {state_hash!r} contains {BEHAVIOR_REPEAT_EXECUTED!r} under "
+                "repeat_policy='rescue'"
+            )
+        if repeat_policy == REPEAT_POLICY_EXECUTE and repeat_rescue_count:
+            raise ValueError(
+                f"State {state_hash!r} contains {BEHAVIOR_REPEAT_RESCUE!r} under "
+                "repeat_policy='execute'"
+            )
+
+        executed_source_counts = record.get('executed_source_counts') or {}
+        allowed_sources = {'student', 'student_repeat', 'expert_rescue'}
+        unknown_sources = set(executed_source_counts) - allowed_sources
+        if unknown_sources:
+            raise ValueError(
+                f"State {state_hash!r} has unknown executed_source keys: "
+                f"{sorted(unknown_sources)!r}"
+            )
+        for source, count in executed_source_counts.items():
+            if not isinstance(count, int) or isinstance(count, bool) or count < 0:
+                raise ValueError(
+                    f"State {state_hash!r} has an invalid "
+                    f"executed_source_counts[{source!r}]: {count!r}"
+                )
+        if sum(executed_source_counts.values()) != occurrence_count:
+            raise ValueError(
+                f"State {state_hash!r} executed_source_counts do not sum to "
+                f"occurrence_count {occurrence_count!r}"
+            )
+        expected_source_counts = {
+            'student': behavior_counts.get(BEHAVIOR_STUDENT_NOVEL, 0),
+            'student_repeat': repeat_executed_count,
+            'expert_rescue': (
+                behavior_counts.get(BEHAVIOR_INVALID_RESCUE, 0) + repeat_rescue_count
+            ),
+        }
+        actual_source_counts = {
+            source: executed_source_counts.get(source, 0) for source in allowed_sources
+        }
+        if actual_source_counts != expected_source_counts:
+            raise ValueError(
+                f"State {state_hash!r} behavior/source counts disagree: "
+                f"expected={expected_source_counts!r} actual={actual_source_counts!r}"
+            )
+
+        executed_action_counts = record.get('executed_action_counts') or {}
+        for action, count in executed_action_counts.items():
+            if action not in allowed_guesses:
+                raise ValueError(
+                    f"State {state_hash!r} has illegal executed action {action!r}"
+                )
+            if not isinstance(count, int) or isinstance(count, bool) or count < 0:
+                raise ValueError(
+                    f"State {state_hash!r} has an invalid "
+                    f"executed_action_counts[{action!r}]: {count!r}"
+                )
+        if sum(executed_action_counts.values()) != occurrence_count:
+            raise ValueError(
+                f"State {state_hash!r} executed_action_counts do not sum to "
+                f"occurrence_count {occurrence_count!r}"
+            )
+        repeated_action_count = sum(
+            count for action, count in executed_action_counts.items() if action in guesses
+        )
+        if repeated_action_count != repeat_executed_count:
+            raise ValueError(
+                f"State {state_hash!r} executed-action/history semantics disagree: "
+                f"seen-action count {repeated_action_count!r} != "
+                f"{BEHAVIOR_REPEAT_EXECUTED} count {repeat_executed_count!r}"
             )
 
         agree = record.get('student_expert_agree', 0)
@@ -876,6 +1125,51 @@ def validate_dagger_states_against_manifest(dagger_examples, dagger_manifest, le
                 f"State {state_hash!r} student_expert_agree+disagree ({agree + disagree}) "
                 f"does not equal its {BEHAVIOR_STUDENT_NOVEL} behavior count ({novel_count})"
             )
+        expert_rescue_count = (
+            behavior_counts.get(BEHAVIOR_INVALID_RESCUE, 0) + repeat_rescue_count
+        )
+        expected_teacher_action_count = expert_rescue_count + agree
+        actual_teacher_action_count = executed_action_counts.get(teacher_action, 0)
+        if actual_teacher_action_count != expected_teacher_action_count:
+            raise ValueError(
+                f"State {state_hash!r} teacher-action execution count disagrees with "
+                f"rescues plus student agreement: {actual_teacher_action_count!r} != "
+                f"{expected_teacher_action_count!r}"
+            )
+
+    manifest_behavior_counts = dagger_manifest.get('behavior_counts')
+    expected_behavior_counts = dict(sorted(observed_behavior_totals.items()))
+    if manifest_behavior_counts != expected_behavior_counts:
+        raise ValueError(
+            "DAgger manifest behavior_counts do not match summed state records: "
+            f"manifest={manifest_behavior_counts!r} states={expected_behavior_counts!r}"
+        )
+
+    episode_outcomes = dagger_manifest.get('episode_outcomes') or {}
+    expected_rescue_count = (
+        observed_behavior_totals[BEHAVIOR_INVALID_RESCUE]
+        + observed_behavior_totals[BEHAVIOR_REPEAT_RESCUE]
+    )
+    if episode_outcomes.get('total_rescue_count') != expected_rescue_count:
+        raise ValueError(
+            "DAgger manifest episode_outcomes.total_rescue_count does not match "
+            f"summed rescue behaviors: {episode_outcomes.get('total_rescue_count')!r} "
+            f"!= {expected_rescue_count!r}"
+        )
+    if schema_version >= 2:
+        expected_executed_repeats = observed_behavior_totals[BEHAVIOR_REPEAT_EXECUTED]
+        if (
+            episode_outcomes.get('total_executed_repeat_count')
+            != expected_executed_repeats
+        ):
+            raise ValueError(
+                "DAgger manifest episode_outcomes.total_executed_repeat_count does not "
+                f"match summed executed-repeat behaviors: "
+                f"{episode_outcomes.get('total_executed_repeat_count')!r} "
+                f"!= {expected_executed_repeats!r}"
+            )
+
+    return repeat_policy
 
 
 def make_student_select_fn(policy):

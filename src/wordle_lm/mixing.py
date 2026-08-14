@@ -35,6 +35,7 @@ DEFAULT_DAGGER_STRATUM_WEIGHTS = {
 ALLOWED_BEHAVIOR_KEYS = frozenset({
     "invalid_output_rescue",
     "repeat_output_rescue",
+    "repeat_output_executed",
     "student_novel",
 })
 
@@ -55,7 +56,7 @@ def candidate_count_bin(count: int) -> str:
 
 
 def dagger_stratum(record: dict) -> str:
-    """Classify one aggregated DAgger state by its most useful behavior."""
+    """Classify one aggregated DAgger state by its most useful recovery signal."""
     behavior_counts = record.get("behavior_counts") or {}
     unknown = set(behavior_counts) - ALLOWED_BEHAVIOR_KEYS
     if unknown:
@@ -63,6 +64,14 @@ def dagger_stratum(record: dict) -> str:
     for key, value in behavior_counts.items():
         if not isinstance(value, int) or isinstance(value, bool) or value < 0:
             raise ValueError(f"invalid behavior count {key!r}: {value!r}")
+    guesses = record.get("guesses") or []
+    if not isinstance(guesses, list) or any(not isinstance(guess, str) for guess in guesses):
+        raise ValueError("DAgger record guesses must be a list of strings")
+    if len(guesses) != len(set(guesses)):
+        # Execute-mode behavior is recorded on the predecessor state. The
+        # actual history-conditioning example is the following state, whose
+        # stored history contains the duplicate.
+        return DAGGER_STRATUM_REPEAT
     invalid_count = behavior_counts.get("invalid_output_rescue", 0)
     repeat_count = behavior_counts.get("repeat_output_rescue", 0)
     if invalid_count > 0 and invalid_count >= repeat_count:
