@@ -297,9 +297,21 @@ python scripts/build_mixed_dataset.py \
   --dagger-manifest artifacts/dagger/r1/manifest.json \
   --output-dir artifacts/datasets/classic_sft_r1_dagger
 
-mlx_lm.lora -c configs/lfm2_350m_qlora_r1_dagger.yaml \
-  --model /path/to/LFM2.5-350M-MLX-4bit
+python scripts/preflight_r1_training.py \
+  --config configs/lfm2_350m_qlora_r1_dagger.yaml \
+  --model-path /path/to/pinned/LFM2.5-350M-MLX-4bit/snapshot \
+  --output reports/r1_train_preflight.json \
+  --launch
 ```
+
+The preflight uses MLX-LM 0.31.1's own `ChatDataset.process` path. It fails
+before launch if train/validation files or hashes differ from the canonical
+package, `test.jsonl` exists, the base/tokenizer identity differs from the
+collection model, any row would be truncated or lose all supervised tokens,
+the repository is dirty, or the fresh adapter output path already exists.
+`--launch` re-hashes all inputs after atomically writing the evidence report,
+then replaces the preflight process with MLX-LM using only the attested config
+and local model path; this is the canonical launch path.
 
 ## Testing
 

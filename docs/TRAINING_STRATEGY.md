@@ -409,6 +409,23 @@ The primary r1 experiment starts a fresh adapter from the 4-bit base using
 attractor as a useful initialization. Validation loss is monitored during
 training, but checkpoints are selected only by raw closed-loop validation.
 
+Before launch, run the exact MLX-LM tokenizer/data gate. It checks the
+canonical package hashes, requires `test.jsonl` and the target adapter path
+to be absent, binds the pinned local base/tokenizer to collection identity,
+and rejects truncation, prompt-mask prefix mismatches, or zero-target rows:
+
+```bash
+python scripts/preflight_r1_training.py \
+  --config configs/lfm2_350m_qlora_r1_dagger.yaml \
+  --model-path /path/to/pinned/LFM2.5-350M-MLX-4bit/snapshot \
+  --output reports/r1_train_preflight.json \
+  --launch
+```
+
+The launch flag atomically records the evidence, re-hashes every protected
+input, verifies that the report is the only worktree change, and immediately
+executes MLX-LM with the attested config and local model snapshot.
+
 ## Future Enhancements
 
 - [ ] Streaming data generation for very large word lists
