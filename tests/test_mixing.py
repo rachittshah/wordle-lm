@@ -40,7 +40,7 @@ def record(label, *, turn=2, candidates=10, stratum=None):
         "teacher_action": "crane",
         "prompt_mode": "raw-history",
         "turn": turn,
-        "guesses": ["soare"] * turn,
+        "guesses": ["soare", "adieu", "crane", "slate", "pious"][:turn],
         "feedbacks": ["BBBBB"] * turn,
         "candidate_count": candidates,
         "candidate_sha256": state_hash(f"candidates:{label}"),
@@ -71,6 +71,20 @@ class TestCandidateBins(unittest.TestCase):
         for value in (0, -1, True, 1.5):
             with self.assertRaises(ValueError):
                 candidate_count_bin(value)
+
+
+class TestDaggerStrata(unittest.TestCase):
+    def test_duplicate_history_uses_repeat_recovery_bucket(self):
+        item = record('repeat-history')
+        item['guesses'] = ['soare', 'soare']
+        item['behavior_counts'] = {'student_novel': 1}
+        self.assertEqual(dagger_stratum(item), DAGGER_STRATUM_REPEAT)
+
+    def test_repeat_executing_predecessor_is_not_mislabeled_as_repeat_history(self):
+        item = record('repeat-predecessor', turn=1)
+        item['behavior_counts'] = {'repeat_output_executed': 1}
+        item['student_expert_agree'] = 0
+        self.assertEqual(dagger_stratum(item), DAGGER_STRATUM_OTHER)
 
 
 class TestExactMixture(unittest.TestCase):

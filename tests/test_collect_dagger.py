@@ -228,6 +228,58 @@ class TestCollectDaggerScript(unittest.TestCase):
             self.assertIn('repeat_output_rescue', manifest_data['behavior_counts'])
             self.assertGreater(manifest_data['behavior_counts']['repeat_output_rescue'], 0)
 
+    def test_unknown_repeat_policy_is_rejected_before_outputs(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            result, output, episodes, manifest = self._run(tmpdir, [
+                '--source-split', 'train',
+                '--repeat-policy', 'unknown',
+            ])
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn('invalid choice', result.stderr)
+            self.assertFalse(output.exists())
+            self.assertFalse(episodes.exists())
+            self.assertFalse(manifest.exists())
+
+    def test_repeat_execute_is_bound_and_persisted_with_duplicate_history(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            result, output, episodes, manifest = self._run(tmpdir, [
+                '--source-split', 'train',
+                '--student', 'fixed-word',
+                '--fixed-word', 'abbey',
+                '--max-turns', '3',
+                '--repeat-policy', 'execute',
+            ])
+            self.assertEqual(result.returncode, 0, msg=result.stderr)
+            manifest_data = json.loads(manifest.read_text())
+            episode_records = [
+                json.loads(line) for line in episodes.read_text().splitlines()
+            ]
+            state_records = [
+                json.loads(line) for line in output.read_text().splitlines()
+            ]
+
+        self.assertEqual(manifest_data['manifest_schema_version'], 2)
+        self.assertEqual(manifest_data['repeat_policy'], 'execute')
+        self.assertEqual(manifest_data['cli_args']['repeat_policy'], 'execute')
+        self.assertGreater(
+            manifest_data['behavior_counts']['repeat_output_executed'], 0
+        )
+        self.assertNotIn('repeat_output_rescue', manifest_data['behavior_counts'])
+        self.assertGreater(
+            manifest_data['episode_outcomes']['total_executed_repeat_count'], 0
+        )
+        self.assertTrue(all(record['repeat_policy'] == 'execute' for record in episode_records))
+        self.assertTrue(any(
+            attempt['behavior'] == 'repeat_output_executed'
+            and attempt['executed_source'] == 'student_repeat'
+            for record in episode_records
+            for attempt in record['attempts']
+        ))
+        self.assertTrue(any(
+            len(record['guesses']) != len(set(record['guesses']))
+            for record in state_records
+        ))
+
     def test_manifest_binds_identity_and_policy_fields(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             result, output, episodes, manifest = self._run(tmpdir, [
@@ -238,7 +290,9 @@ class TestCollectDaggerScript(unittest.TestCase):
             with open(manifest) as f:
                 manifest_data = json.load(f)
 
-        self.assertEqual(manifest_data['manifest_schema_version'], 1)
+        self.assertEqual(manifest_data['manifest_schema_version'], 2)
+        self.assertEqual(manifest_data['repeat_policy'], 'rescue')
+        self.assertEqual(manifest_data['cli_args']['repeat_policy'], 'rescue')
         self.assertEqual(manifest_data['prompt_mode'], 'raw-history')
         self.assertEqual(manifest_data['state_schema_version'], 2)
         self.assertIn('system_prompt_sha256', manifest_data)

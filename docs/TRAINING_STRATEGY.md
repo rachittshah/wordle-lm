@@ -323,6 +323,16 @@ exactly the reconstructed train split — a `--targets-file` is an optional
 Use `scripts/export_train_targets.py` to materialize that reconstructed
 train list to a file for inspection.
 
+Repeat handling is an explicit collection policy. The default
+`--repeat-policy rescue` preserves the r1 behavior above. The opt-in
+`--repeat-policy execute` always rescues invalid outputs but executes a legal
+repeated guess, appends its feedback to the observable history, and records
+`behavior=repeat_output_executed` with
+`executed_source=student_repeat`. This produces teacher-labelled states that
+actually contain repeated rows for an r2 history-conditioning experiment.
+New collection manifests bind this choice under schema v2; schema-v1
+manifests remain readable and mean `repeat_policy=rescue`.
+
 ```bash
 python scripts/export_train_targets.py \
   --solutions data/classic/solutions.txt \
@@ -360,6 +370,10 @@ python scripts/collect_dagger.py \
   --episodes-output artifacts/dagger/r1/episodes.jsonl \
   --manifest-output artifacts/dagger/r1/manifest.json
 ```
+
+For the bounded r2 repeat-history variant, run the same command against the
+pinned r1 student with `--repeat-policy execute` and distinct `r2` output
+paths. Do not reuse or overwrite the canonical r1 artifacts.
 
 For a real model student, collection must use greedy decoding
 (`--temp 0.0`, enforced) so runs are reproducible:

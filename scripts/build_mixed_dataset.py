@@ -37,6 +37,7 @@ from wordle_lm.mixing import (
 from wordle_lm.patterns import load_or_build_matrix
 from wordle_lm.prompts import SYSTEM_PROMPT
 from wordle_lm.rollouts import (
+    REPEAT_POLICY_RESCUE,
     atomic_write_json,
     atomic_write_jsonl,
     load_target_list,
@@ -322,7 +323,14 @@ def main(argv=None):
     dagger_examples = load_jsonl(args.dagger_states)
     if len(dagger_examples) != dagger_manifest.get("unique_training_examples"):
         raise ValueError("DAgger state count does not match its collection manifest")
-    validate_dagger_states_against_manifest(dagger_examples, dagger_manifest, lexicon)
+    collection_repeat_policy = validate_dagger_states_against_manifest(
+        dagger_examples, dagger_manifest, lexicon
+    )
+    if collection_repeat_policy != REPEAT_POLICY_RESCUE:
+        raise ValueError(
+            "canonical r1 builder requires repeat_policy='rescue'; execute-mode "
+            "collections require the versioned r2 package builder"
+        )
     episode_union = set()
     root_records = []
     for record in dagger_examples:
