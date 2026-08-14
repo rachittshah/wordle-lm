@@ -1,0 +1,48 @@
+# Fresh-base r1 recovery-data experiment for mlx-lm 0.31.1.
+#
+# This deliberately does not resume r0: r0 collapsed into common-action and
+# repeat attractors. The balanced train-only DAgger corpus is intended to
+# teach the policy afresh while the unchanged validation file is used only
+# for teacher-forced loss monitoring. Closed-loop validation remains the
+# actual checkpoint selector.
+
+model: "LiquidAI/LFM2.5-350M-MLX-4bit"
+
+train: true
+test: false
+fine_tune_type: lora
+optimizer: adamw
+
+data: "artifacts/datasets/classic_sft_r1_dagger"
+adapter_path: "artifacts/adapters/lfm2_350m_qlora_r1_dagger"
+# Explicit fresh-base run; r0 continuation is a separate ablation.
+resume_adapter_file: null
+
+num_layers: -1
+lora_parameters:
+  rank: 16
+  dropout: 0.05
+  # mlx-lm applies this as an absolute LoRA multiplier, not alpha/rank.
+  scale: 16
+
+optimizer_config:
+  adamw:
+    weight_decay: 0.01
+    bias_correction: true
+
+mask_prompt: true
+max_seq_length: 256
+
+seed: 42
+batch_size: 8
+grad_accumulation_steps: 1
+iters: 1200
+learning_rate: 5.0e-5
+lr_schedule: null
+steps_per_report: 10
+steps_per_eval: 100
+val_batches: 25
+save_every: 100
+grad_checkpoint: false
+report_to: null
+project_name: "wordle-lm-r1-dagger"

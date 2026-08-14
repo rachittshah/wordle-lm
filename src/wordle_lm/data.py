@@ -103,6 +103,8 @@ def generate_expert_trajectories(lexicon, use_numpy=None, policy=None, targets=N
         - raw_prompt: Raw history prompt (current game state, no target)
         - raw_completion: Next guess the expert will make
         - prompt_mode: 'raw-history'
+        - guesses/feedbacks: Ordered observable history (audit metadata)
+        - candidate_count/candidate_sha256: Exact remaining-set identity
     """
     if policy is None:
         kwargs = {} if endgame_threshold is None else {'endgame_threshold': endgame_threshold}
@@ -117,6 +119,7 @@ def generate_expert_trajectories(lexicon, use_numpy=None, policy=None, targets=N
         game_result = policy.play_game(solution)
         guesses = game_result['guesses']
         feedbacks = game_result['feedbacks']
+        candidates = lexicon.sorted_solutions()
 
         for turn in range(len(guesses)):
             current_guesses = guesses[:turn]
@@ -138,8 +141,17 @@ def generate_expert_trajectories(lexicon, use_numpy=None, policy=None, targets=N
                 'raw_prompt': prompt,
                 'raw_completion': next_guess,
                 'prompt_mode': 'raw-history',
+                'guesses': list(current_guesses),
+                'feedbacks': list(current_feedbacks),
+                'candidate_count': len(candidates),
+                'candidate_sha256': sha256_targets(candidates),
             }
             examples.append(example)
+
+            if feedbacks[turn] != 'GGGGG':
+                candidates = lexicon.filter_by_score(
+                    candidates, guesses[turn], feedbacks[turn]
+                )
 
     return examples
 

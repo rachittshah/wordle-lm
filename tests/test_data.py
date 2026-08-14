@@ -33,6 +33,13 @@ class TestData(unittest.TestCase):
             self.assertIn('raw_prompt', example)
             self.assertIn('raw_completion', example)
             self.assertIn('prompt_mode', example)
+            self.assertIn('guesses', example)
+            self.assertIn('feedbacks', example)
+            self.assertIn('candidate_count', example)
+            self.assertIn('candidate_sha256', example)
+            self.assertEqual(example['turn'], len(example['guesses']))
+            self.assertEqual(example['turn'], len(example['feedbacks']))
+            self.assertGreater(example['candidate_count'], 0)
 
     def test_example_no_target_in_prompt(self):
         examples = generate_expert_trajectories(self.lex)
