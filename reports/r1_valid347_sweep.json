@@ -1,0 +1,1679 @@
+{
+  "run_name": "lfm2_350m_qlora_r1_dagger",
+  "ranking_tuple_order": [
+    "solved_desc",
+    "invalid_attempts_asc",
+    "mean_turns_asc",
+    "repeated_output_attempts_asc",
+    "step_asc"
+  ],
+  "target_subset_sha256": "9bb9dc423c0336f2e48bec07d1d6400538b4e2c5f0aa19b3de446e0dfef25376",
+  "total_validation_targets": 347,
+  "split": "valid",
+  "test_split_status": "locked; not accessed or evaluated at any point in this sweep",
+  "acceptance_gate_definition": {
+    "min_solved": 341,
+    "total_games": 347,
+    "max_invalid_attempts": 0,
+    "max_repeated_output_attempts": 0,
+    "max_games_with_repeated_valid_guess": 0,
+    "max_mean_turns_failures_as_7": 3.8,
+    "max_p95_turns": 5
+  },
+  "checkpoints": [
+    {
+      "step": 1200,
+      "report_path": "reports/r1_valid347_step1200_raw.json",
+      "adapter_hashes": {
+        "adapter_config_sha256": "75702087f8e3137ad7a6b78758447a32aa2bbf7558dff559982950de8ea3e7cf",
+        "adapters_safetensors_sha256": "3282738319eb8ac219763c2f23b2396d59d98a56cfcd7c945ac37aad167dd8fa",
+        "source_step_safetensors_sha256": "3282738319eb8ac219763c2f23b2396d59d98a56cfcd7c945ac37aad167dd8fa"
+      },
+      "targets_evaluated": 347,
+      "target_subset_sha256": "9bb9dc423c0336f2e48bec07d1d6400538b4e2c5f0aa19b3de446e0dfef25376",
+      "is_full_split_evaluated": true,
+      "dataset_manifest_verified": true,
+      "split_config": {
+        "prompt_mode": "raw-history",
+        "decode": {
+          "temp": 0.0,
+          "max_new_tokens": 8,
+          "sampler": "greedy",
+          "output_postprocess": "strip_outer_whitespace_only"
+        },
+        "max_turns": 6,
+        "split": "valid",
+        "split_seed": 42,
+        "train_ratio": 0.7,
+        "val_ratio": 0.15,
+        "limit": null
+      },
+      "total_attempts": 2072,
+      "solved": 3,
+      "unsolved": 344,
+      "solve_rate": 0.008645533141210375,
+      "mean_turns_failures_as_7": 6.962536023054755,
+      "median_turns": 7,
+      "p95_turns": 7.0,
+      "max_turns": 7,
+      "min_turns": 2,
+      "invalid_attempt_rate": 0.06660231660231661,
+      "invalid_attempts_count": 138,
+      "invalid_format_rate": 0.06322393822393822,
+      "invalid_format_count": 131,
+      "invalid_lexicon_rate": 0.0033783783783783786,
+      "invalid_lexicon_count": 7,
+      "repeated_guess_rate": 0.8443804034582133,
+      "repeated_attempt_rate": 0.35677352637021714,
+      "repeated_output_attempt_rate": 0.37741312741312744,
+      "repeated_output_attempts_count": 782,
+      "games_with_repeated_valid_guess_count": 293,
+      "games_with_repeated_output_rate": 0.9365994236311239,
+      "candidate_guess_rate": 0.0025853154084798345,
+      "candidate_consistency_rate": 1.0,
+      "feedback_integrity_rate": 1.0,
+      "unsolved_targets_count": 344,
+      "distributions": {
+        "status_counts": {
+          "valid": 1934,
+          "invalid_format": 131,
+          "invalid_lexicon": 7
+        },
+        "by_turn_and_status": {
+          "turn_1__valid": 347,
+          "turn_2__invalid_format": 12,
+          "turn_2__valid": 335,
+          "turn_3__invalid_format": 17,
+          "turn_3__valid": 329,
+          "turn_4__invalid_format": 27,
+          "turn_4__valid": 317,
+          "turn_5__invalid_format": 35,
+          "turn_5__invalid_lexicon": 1,
+          "turn_5__valid": 308,
+          "turn_6__invalid_format": 40,
+          "turn_6__invalid_lexicon": 6,
+          "turn_6__valid": 298
+        },
+        "top_raw_outputs": [
+          [
+            "soare",
+            347
+          ],
+          [
+            "flora",
+            153
+          ],
+          [
+            "spree",
+            105
+          ],
+          [
+            "unzip",
+            96
+          ],
+          [
+            "clint",
+            78
+          ],
+          [
+            "hist",
+            60
+          ],
+          [
+            "tribe",
+            49
+          ],
+          [
+            "abaca",
+            44
+          ],
+          [
+            "dowdy",
+            43
+          ],
+          [
+            "brave",
+            42
+          ]
+        ]
+      },
+      "rank": 1,
+      "ranking_key": [
+        -3,
+        138,
+        6.962536023054755,
+        782,
+        1200
+      ],
+      "gate": {
+        "solved_ge_341_of_347": false,
+        "zero_invalid_attempts": false,
+        "zero_repeated_output_attempts": false,
+        "zero_games_with_repeated_valid_guess": false,
+        "mean_turns_le_3_8": false,
+        "p95_turns_le_5": false,
+        "gate_passed": false
+      },
+      "failure_mode_summary": {
+        "solved": 3,
+        "dominant_repeated_output": [
+          "soare",
+          347
+        ],
+        "status_counts": {
+          "valid": 1934,
+          "invalid_format": 131,
+          "invalid_lexicon": 7
+        },
+        "note": "Only 3/347 games were solved. The raw-output and status distributions still show severe repetition/non-adaptation, so this checkpoint is not promotable."
+      }
+    },
+    {
+      "step": 1000,
+      "report_path": "reports/r1_valid347_step1000_raw.json",
+      "adapter_hashes": {
+        "adapter_config_sha256": "75702087f8e3137ad7a6b78758447a32aa2bbf7558dff559982950de8ea3e7cf",
+        "adapters_safetensors_sha256": "5ffd6e0023a19e01663c25fa948b7d67dca63f4d064a413e77df8ef68ad801f9",
+        "source_step_safetensors_sha256": "5ffd6e0023a19e01663c25fa948b7d67dca63f4d064a413e77df8ef68ad801f9"
+      },
+      "targets_evaluated": 347,
+      "target_subset_sha256": "9bb9dc423c0336f2e48bec07d1d6400538b4e2c5f0aa19b3de446e0dfef25376",
+      "is_full_split_evaluated": true,
+      "dataset_manifest_verified": true,
+      "split_config": {
+        "prompt_mode": "raw-history",
+        "decode": {
+          "temp": 0.0,
+          "max_new_tokens": 8,
+          "sampler": "greedy",
+          "output_postprocess": "strip_outer_whitespace_only"
+        },
+        "max_turns": 6,
+        "split": "valid",
+        "split_seed": 42,
+        "train_ratio": 0.7,
+        "val_ratio": 0.15,
+        "limit": null
+      },
+      "total_attempts": 2075,
+      "solved": 2,
+      "unsolved": 345,
+      "solve_rate": 0.005763688760806916,
+      "mean_turns_failures_as_7": 6.974063400576369,
+      "median_turns": 7,
+      "p95_turns": 7.0,
+      "max_turns": 7,
+      "min_turns": 2,
+      "invalid_attempt_rate": 0.06409638554216868,
+      "invalid_attempts_count": 133,
+      "invalid_format_rate": 0.05927710843373494,
+      "invalid_format_count": 123,
+      "invalid_lexicon_rate": 0.004819277108433735,
+      "invalid_lexicon_count": 10,
+      "repeated_guess_rate": 0.5936599423631124,
+      "repeated_attempt_rate": 0.2203913491246138,
+      "repeated_output_attempt_rate": 0.2395180722891566,
+      "repeated_output_attempts_count": 497,
+      "games_with_repeated_valid_guess_count": 206,
+      "games_with_repeated_output_rate": 0.729106628242075,
+      "candidate_guess_rate": 0.013903192584963954,
+      "candidate_consistency_rate": 1.0,
+      "feedback_integrity_rate": 1.0,
+      "unsolved_targets_count": 345,
+      "distributions": {
+        "status_counts": {
+          "valid": 1942,
+          "invalid_format": 123,
+          "invalid_lexicon": 10
+        },
+        "by_turn_and_status": {
+          "turn_1__valid": 347,
+          "turn_2__valid": 347,
+          "turn_3__invalid_format": 2,
+          "turn_3__invalid_lexicon": 1,
+          "turn_3__valid": 343,
+          "turn_4__invalid_format": 14,
+          "turn_4__invalid_lexicon": 1,
+          "turn_4__valid": 330,
+          "turn_5__invalid_format": 49,
+          "turn_5__invalid_lexicon": 2,
+          "turn_5__valid": 294,
+          "turn_6__invalid_format": 58,
+          "turn_6__invalid_lexicon": 6,
+          "turn_6__valid": 281
+        },
+        "top_raw_outputs": [
+          [
+            "soare",
+            347
+          ],
+          [
+            "spike",
+            125
+          ],
+          [
+            "tango",
+            100
+          ],
+          [
+            "ovate",
+            89
+          ],
+          [
+            "flesh",
+            86
+          ],
+          [
+            "lasso",
+            84
+          ],
+          [
+            "cloot",
+            82
+          ],
+          [
+            "trace",
+            80
+          ],
+          [
+            "hater",
+            52
+          ],
+          [
+            "prow",
+            51
+          ]
+        ]
+      },
+      "rank": 2,
+      "ranking_key": [
+        -2,
+        133,
+        6.974063400576369,
+        497,
+        1000
+      ],
+      "gate": {
+        "solved_ge_341_of_347": false,
+        "zero_invalid_attempts": false,
+        "zero_repeated_output_attempts": false,
+        "zero_games_with_repeated_valid_guess": false,
+        "mean_turns_le_3_8": false,
+        "p95_turns_le_5": false,
+        "gate_passed": false
+      },
+      "failure_mode_summary": {
+        "solved": 2,
+        "dominant_repeated_output": [
+          "soare",
+          347
+        ],
+        "status_counts": {
+          "valid": 1942,
+          "invalid_format": 123,
+          "invalid_lexicon": 10
+        },
+        "note": "Only 2/347 games were solved. The raw-output and status distributions still show severe repetition/non-adaptation, so this checkpoint is not promotable."
+      }
+    },
+    {
+      "step": 900,
+      "report_path": "reports/r1_valid347_step900_raw.json",
+      "adapter_hashes": {
+        "adapter_config_sha256": "75702087f8e3137ad7a6b78758447a32aa2bbf7558dff559982950de8ea3e7cf",
+        "adapters_safetensors_sha256": "dfbe97885444ac156b0bb603bc51e58df4cd6de8926566e27deb32afed0b7fee",
+        "source_step_safetensors_sha256": "dfbe97885444ac156b0bb603bc51e58df4cd6de8926566e27deb32afed0b7fee"
+      },
+      "targets_evaluated": 347,
+      "target_subset_sha256": "9bb9dc423c0336f2e48bec07d1d6400538b4e2c5f0aa19b3de446e0dfef25376",
+      "is_full_split_evaluated": true,
+      "dataset_manifest_verified": true,
+      "split_config": {
+        "prompt_mode": "raw-history",
+        "decode": {
+          "temp": 0.0,
+          "max_new_tokens": 8,
+          "sampler": "greedy",
+          "output_postprocess": "strip_outer_whitespace_only"
+        },
+        "max_turns": 6,
+        "split": "valid",
+        "split_seed": 42,
+        "train_ratio": 0.7,
+        "val_ratio": 0.15,
+        "limit": null
+      },
+      "total_attempts": 2078,
+      "solved": 1,
+      "unsolved": 346,
+      "solve_rate": 0.002881844380403458,
+      "mean_turns_failures_as_7": 6.985590778097983,
+      "median_turns": 7,
+      "p95_turns": 7.0,
+      "max_turns": 7,
+      "min_turns": 2,
+      "invalid_attempt_rate": 0.04571703561116458,
+      "invalid_attempts_count": 95,
+      "invalid_format_rate": 0.01588065447545717,
+      "invalid_format_count": 33,
+      "invalid_lexicon_rate": 0.029836381135707413,
+      "invalid_lexicon_count": 62,
+      "repeated_guess_rate": 0.8530259365994236,
+      "repeated_attempt_rate": 0.2884518406454866,
+      "repeated_output_attempt_rate": 0.2978825794032724,
+      "repeated_output_attempts_count": 619,
+      "games_with_repeated_valid_guess_count": 296,
+      "games_with_repeated_output_rate": 0.8904899135446686,
+      "candidate_guess_rate": 0.015632879475542108,
+      "candidate_consistency_rate": 1.0,
+      "feedback_integrity_rate": 1.0,
+      "unsolved_targets_count": 346,
+      "distributions": {
+        "status_counts": {
+          "valid": 1983,
+          "invalid_lexicon": 62,
+          "invalid_format": 33
+        },
+        "by_turn_and_status": {
+          "turn_1__valid": 347,
+          "turn_2__valid": 347,
+          "turn_3__invalid_format": 4,
+          "turn_3__valid": 342,
+          "turn_4__invalid_format": 4,
+          "turn_4__invalid_lexicon": 10,
+          "turn_4__valid": 332,
+          "turn_5__invalid_format": 7,
+          "turn_5__invalid_lexicon": 22,
+          "turn_5__valid": 317,
+          "turn_6__invalid_format": 18,
+          "turn_6__invalid_lexicon": 30,
+          "turn_6__valid": 298
+        },
+        "top_raw_outputs": [
+          [
+            "soare",
+            347
+          ],
+          [
+            "fetus",
+            163
+          ],
+          [
+            "clint",
+            82
+          ],
+          [
+            "shush",
+            71
+          ],
+          [
+            "shrew",
+            60
+          ],
+          [
+            "tally",
+            55
+          ],
+          [
+            "bipod",
+            54
+          ],
+          [
+            "prowl",
+            53
+          ],
+          [
+            "carve",
+            51
+          ],
+          [
+            "shrub",
+            50
+          ]
+        ]
+      },
+      "rank": 3,
+      "ranking_key": [
+        -1,
+        95,
+        6.985590778097983,
+        619,
+        900
+      ],
+      "gate": {
+        "solved_ge_341_of_347": false,
+        "zero_invalid_attempts": false,
+        "zero_repeated_output_attempts": false,
+        "zero_games_with_repeated_valid_guess": false,
+        "mean_turns_le_3_8": false,
+        "p95_turns_le_5": false,
+        "gate_passed": false
+      },
+      "failure_mode_summary": {
+        "solved": 1,
+        "dominant_repeated_output": [
+          "soare",
+          347
+        ],
+        "status_counts": {
+          "valid": 1983,
+          "invalid_lexicon": 62,
+          "invalid_format": 33
+        },
+        "note": "Only 1/347 games were solved. The raw-output and status distributions still show severe repetition/non-adaptation, so this checkpoint is not promotable."
+      }
+    },
+    {
+      "step": 400,
+      "report_path": "reports/r1_valid347_step400_raw.json",
+      "adapter_hashes": {
+        "adapter_config_sha256": "75702087f8e3137ad7a6b78758447a32aa2bbf7558dff559982950de8ea3e7cf",
+        "adapters_safetensors_sha256": "c2f98132f52aa6b764a9c13fb99e767c6a98f8e0c7a201b117765a806232c0ab",
+        "source_step_safetensors_sha256": "c2f98132f52aa6b764a9c13fb99e767c6a98f8e0c7a201b117765a806232c0ab"
+      },
+      "targets_evaluated": 347,
+      "target_subset_sha256": "9bb9dc423c0336f2e48bec07d1d6400538b4e2c5f0aa19b3de446e0dfef25376",
+      "is_full_split_evaluated": true,
+      "dataset_manifest_verified": true,
+      "split_config": {
+        "prompt_mode": "raw-history",
+        "decode": {
+          "temp": 0.0,
+          "max_new_tokens": 8,
+          "sampler": "greedy",
+          "output_postprocess": "strip_outer_whitespace_only"
+        },
+        "max_turns": 6,
+        "split": "valid",
+        "split_seed": 42,
+        "train_ratio": 0.7,
+        "val_ratio": 0.15,
+        "limit": null
+      },
+      "total_attempts": 2082,
+      "solved": 0,
+      "unsolved": 347,
+      "solve_rate": 0.0,
+      "mean_turns_failures_as_7": 7,
+      "median_turns": 7,
+      "p95_turns": 7.0,
+      "max_turns": 7,
+      "min_turns": 7,
+      "invalid_attempt_rate": 0.0,
+      "invalid_attempts_count": 0,
+      "invalid_format_rate": 0.0,
+      "invalid_format_count": 0,
+      "invalid_lexicon_rate": 0.0,
+      "invalid_lexicon_count": 0,
+      "repeated_guess_rate": 1.0,
+      "repeated_attempt_rate": 0.6666666666666666,
+      "repeated_output_attempt_rate": 0.6666666666666666,
+      "repeated_output_attempts_count": 1388,
+      "games_with_repeated_valid_guess_count": 347,
+      "games_with_repeated_output_rate": 1.0,
+      "candidate_guess_rate": 0.0,
+      "candidate_consistency_rate": 1.0,
+      "feedback_integrity_rate": 1.0,
+      "unsolved_targets_count": 347,
+      "distributions": {
+        "status_counts": {
+          "valid": 2082
+        },
+        "by_turn_and_status": {
+          "turn_1__valid": 347,
+          "turn_2__valid": 347,
+          "turn_3__valid": 347,
+          "turn_4__valid": 347,
+          "turn_5__valid": 347,
+          "turn_6__valid": 347
+        },
+        "top_raw_outputs": [
+          [
+            "abaca",
+            1735
+          ],
+          [
+            "soare",
+            347
+          ]
+        ]
+      },
+      "rank": 4,
+      "ranking_key": [
+        0,
+        0,
+        7,
+        1388,
+        400
+      ],
+      "gate": {
+        "solved_ge_341_of_347": false,
+        "zero_invalid_attempts": true,
+        "zero_repeated_output_attempts": false,
+        "zero_games_with_repeated_valid_guess": false,
+        "mean_turns_le_3_8": false,
+        "p95_turns_le_5": false,
+        "gate_passed": false
+      },
+      "failure_mode_summary": {
+        "solved": 0,
+        "dominant_repeated_output": [
+          "abaca",
+          1735
+        ],
+        "status_counts": {
+          "valid": 2082
+        },
+        "note": "All games were unsolved. The raw-output and status distributions show whether the dominant failure was invalid decoding or a small set of legal repeated actions that ignored accumulated feedback."
+      }
+    },
+    {
+      "step": 100,
+      "report_path": "reports/r1_valid347_step100_raw.json",
+      "adapter_hashes": {
+        "adapter_config_sha256": "75702087f8e3137ad7a6b78758447a32aa2bbf7558dff559982950de8ea3e7cf",
+        "adapters_safetensors_sha256": "6fdf24c93b936d53b5aef5c865c679e83f7157e2a85adcbe93f54e3bd90cf598",
+        "source_step_safetensors_sha256": "6fdf24c93b936d53b5aef5c865c679e83f7157e2a85adcbe93f54e3bd90cf598"
+      },
+      "targets_evaluated": 347,
+      "target_subset_sha256": "9bb9dc423c0336f2e48bec07d1d6400538b4e2c5f0aa19b3de446e0dfef25376",
+      "is_full_split_evaluated": true,
+      "dataset_manifest_verified": true,
+      "split_config": {
+        "prompt_mode": "raw-history",
+        "decode": {
+          "temp": 0.0,
+          "max_new_tokens": 8,
+          "sampler": "greedy",
+          "output_postprocess": "strip_outer_whitespace_only"
+        },
+        "max_turns": 6,
+        "split": "valid",
+        "split_seed": 42,
+        "train_ratio": 0.7,
+        "val_ratio": 0.15,
+        "limit": null
+      },
+      "total_attempts": 2082,
+      "solved": 0,
+      "unsolved": 347,
+      "solve_rate": 0.0,
+      "mean_turns_failures_as_7": 7,
+      "median_turns": 7,
+      "p95_turns": 7.0,
+      "max_turns": 7,
+      "min_turns": 7,
+      "invalid_attempt_rate": 0.0,
+      "invalid_attempts_count": 0,
+      "invalid_format_rate": 0.0,
+      "invalid_format_count": 0,
+      "invalid_lexicon_rate": 0.0,
+      "invalid_lexicon_count": 0,
+      "repeated_guess_rate": 1.0,
+      "repeated_attempt_rate": 0.8333333333333334,
+      "repeated_output_attempt_rate": 0.8333333333333334,
+      "repeated_output_attempts_count": 1735,
+      "games_with_repeated_valid_guess_count": 347,
+      "games_with_repeated_output_rate": 1.0,
+      "candidate_guess_rate": 0.16666666666666666,
+      "candidate_consistency_rate": 1.0,
+      "feedback_integrity_rate": 1.0,
+      "unsolved_targets_count": 347,
+      "distributions": {
+        "status_counts": {
+          "valid": 2082
+        },
+        "by_turn_and_status": {
+          "turn_1__valid": 347,
+          "turn_2__valid": 347,
+          "turn_3__valid": 347,
+          "turn_4__valid": 347,
+          "turn_5__valid": 347,
+          "turn_6__valid": 347
+        },
+        "top_raw_outputs": [
+          [
+            "sauce",
+            2082
+          ]
+        ]
+      },
+      "rank": 5,
+      "ranking_key": [
+        0,
+        0,
+        7,
+        1735,
+        100
+      ],
+      "gate": {
+        "solved_ge_341_of_347": false,
+        "zero_invalid_attempts": true,
+        "zero_repeated_output_attempts": false,
+        "zero_games_with_repeated_valid_guess": false,
+        "mean_turns_le_3_8": false,
+        "p95_turns_le_5": false,
+        "gate_passed": false
+      },
+      "failure_mode_summary": {
+        "solved": 0,
+        "dominant_repeated_output": [
+          "sauce",
+          2082
+        ],
+        "status_counts": {
+          "valid": 2082
+        },
+        "note": "All games were unsolved. The raw-output and status distributions show whether the dominant failure was invalid decoding or a small set of legal repeated actions that ignored accumulated feedback."
+      }
+    },
+    {
+      "step": 300,
+      "report_path": "reports/r1_valid347_step300_raw.json",
+      "adapter_hashes": {
+        "adapter_config_sha256": "75702087f8e3137ad7a6b78758447a32aa2bbf7558dff559982950de8ea3e7cf",
+        "adapters_safetensors_sha256": "8528e6cb9a65cf1c34e0429b749d9e7a09a7a89de993c13f6eff3e12b627f00a",
+        "source_step_safetensors_sha256": "8528e6cb9a65cf1c34e0429b749d9e7a09a7a89de993c13f6eff3e12b627f00a"
+      },
+      "targets_evaluated": 347,
+      "target_subset_sha256": "9bb9dc423c0336f2e48bec07d1d6400538b4e2c5f0aa19b3de446e0dfef25376",
+      "is_full_split_evaluated": true,
+      "dataset_manifest_verified": true,
+      "split_config": {
+        "prompt_mode": "raw-history",
+        "decode": {
+          "temp": 0.0,
+          "max_new_tokens": 8,
+          "sampler": "greedy",
+          "output_postprocess": "strip_outer_whitespace_only"
+        },
+        "max_turns": 6,
+        "split": "valid",
+        "split_seed": 42,
+        "train_ratio": 0.7,
+        "val_ratio": 0.15,
+        "limit": null
+      },
+      "total_attempts": 2082,
+      "solved": 0,
+      "unsolved": 347,
+      "solve_rate": 0.0,
+      "mean_turns_failures_as_7": 7,
+      "median_turns": 7,
+      "p95_turns": 7.0,
+      "max_turns": 7,
+      "min_turns": 7,
+      "invalid_attempt_rate": 0.004803073967339097,
+      "invalid_attempts_count": 10,
+      "invalid_format_rate": 0.0019212295869356388,
+      "invalid_format_count": 4,
+      "invalid_lexicon_rate": 0.002881844380403458,
+      "invalid_lexicon_count": 6,
+      "repeated_guess_rate": 0.9942363112391931,
+      "repeated_attempt_rate": 0.5255791505791506,
+      "repeated_output_attempt_rate": 0.5259365994236311,
+      "repeated_output_attempts_count": 1095,
+      "games_with_repeated_valid_guess_count": 345,
+      "games_with_repeated_output_rate": 1.0,
+      "candidate_guess_rate": 0.0019305019305019305,
+      "candidate_consistency_rate": 1.0,
+      "feedback_integrity_rate": 1.0,
+      "unsolved_targets_count": 347,
+      "distributions": {
+        "status_counts": {
+          "valid": 2072,
+          "invalid_lexicon": 6,
+          "invalid_format": 4
+        },
+        "by_turn_and_status": {
+          "turn_1__valid": 347,
+          "turn_2__valid": 347,
+          "turn_3__invalid_format": 1,
+          "turn_3__invalid_lexicon": 1,
+          "turn_3__valid": 345,
+          "turn_4__invalid_format": 1,
+          "turn_4__invalid_lexicon": 1,
+          "turn_4__valid": 345,
+          "turn_5__invalid_format": 1,
+          "turn_5__invalid_lexicon": 1,
+          "turn_5__valid": 345,
+          "turn_6__invalid_format": 1,
+          "turn_6__invalid_lexicon": 3,
+          "turn_6__valid": 343
+        },
+        "top_raw_outputs": [
+          [
+            "crush",
+            602
+          ],
+          [
+            "sleek",
+            435
+          ],
+          [
+            "soare",
+            347
+          ],
+          [
+            "crest",
+            221
+          ],
+          [
+            "crisp",
+            191
+          ],
+          [
+            "dowry",
+            160
+          ],
+          [
+            "sober",
+            65
+          ],
+          [
+            "scree",
+            44
+          ],
+          [
+            "sprig",
+            7
+          ],
+          [
+            "screp",
+            6
+          ]
+        ]
+      },
+      "rank": 6,
+      "ranking_key": [
+        0,
+        10,
+        7,
+        1095,
+        300
+      ],
+      "gate": {
+        "solved_ge_341_of_347": false,
+        "zero_invalid_attempts": false,
+        "zero_repeated_output_attempts": false,
+        "zero_games_with_repeated_valid_guess": false,
+        "mean_turns_le_3_8": false,
+        "p95_turns_le_5": false,
+        "gate_passed": false
+      },
+      "failure_mode_summary": {
+        "solved": 0,
+        "dominant_repeated_output": [
+          "crush",
+          602
+        ],
+        "status_counts": {
+          "valid": 2072,
+          "invalid_lexicon": 6,
+          "invalid_format": 4
+        },
+        "note": "All games were unsolved. The raw-output and status distributions show whether the dominant failure was invalid decoding or a small set of legal repeated actions that ignored accumulated feedback."
+      }
+    },
+    {
+      "step": 500,
+      "report_path": "reports/r1_valid347_step500_raw.json",
+      "adapter_hashes": {
+        "adapter_config_sha256": "75702087f8e3137ad7a6b78758447a32aa2bbf7558dff559982950de8ea3e7cf",
+        "adapters_safetensors_sha256": "200655190f330d4a89a24821b5235a8f734188d5cec35012d9a8b960f96ba3bc",
+        "source_step_safetensors_sha256": "200655190f330d4a89a24821b5235a8f734188d5cec35012d9a8b960f96ba3bc"
+      },
+      "targets_evaluated": 347,
+      "target_subset_sha256": "9bb9dc423c0336f2e48bec07d1d6400538b4e2c5f0aa19b3de446e0dfef25376",
+      "is_full_split_evaluated": true,
+      "dataset_manifest_verified": true,
+      "split_config": {
+        "prompt_mode": "raw-history",
+        "decode": {
+          "temp": 0.0,
+          "max_new_tokens": 8,
+          "sampler": "greedy",
+          "output_postprocess": "strip_outer_whitespace_only"
+        },
+        "max_turns": 6,
+        "split": "valid",
+        "split_seed": 42,
+        "train_ratio": 0.7,
+        "val_ratio": 0.15,
+        "limit": null
+      },
+      "total_attempts": 2082,
+      "solved": 0,
+      "unsolved": 347,
+      "solve_rate": 0.0,
+      "mean_turns_failures_as_7": 7,
+      "median_turns": 7,
+      "p95_turns": 7.0,
+      "max_turns": 7,
+      "min_turns": 7,
+      "invalid_attempt_rate": 0.020653218059558116,
+      "invalid_attempts_count": 43,
+      "invalid_format_rate": 0.008165225744476465,
+      "invalid_format_count": 17,
+      "invalid_lexicon_rate": 0.012487992315081652,
+      "invalid_lexicon_count": 26,
+      "repeated_guess_rate": 0.9481268011527377,
+      "repeated_attempt_rate": 0.5213339872486513,
+      "repeated_output_attempt_rate": 0.5249759846301633,
+      "repeated_output_attempts_count": 1093,
+      "games_with_repeated_valid_guess_count": 329,
+      "games_with_repeated_output_rate": 0.9827089337175793,
+      "candidate_guess_rate": 0.004904364884747425,
+      "candidate_consistency_rate": 1.0,
+      "feedback_integrity_rate": 1.0,
+      "unsolved_targets_count": 347,
+      "distributions": {
+        "status_counts": {
+          "valid": 2039,
+          "invalid_lexicon": 26,
+          "invalid_format": 17
+        },
+        "by_turn_and_status": {
+          "turn_1__valid": 347,
+          "turn_2__valid": 347,
+          "turn_3__invalid_format": 1,
+          "turn_3__invalid_lexicon": 5,
+          "turn_3__valid": 341,
+          "turn_4__invalid_format": 4,
+          "turn_4__invalid_lexicon": 7,
+          "turn_4__valid": 336,
+          "turn_5__invalid_format": 6,
+          "turn_5__invalid_lexicon": 7,
+          "turn_5__valid": 334,
+          "turn_6__invalid_format": 6,
+          "turn_6__invalid_lexicon": 7,
+          "turn_6__valid": 334
+        },
+        "top_raw_outputs": [
+          [
+            "beast",
+            383
+          ],
+          [
+            "soare",
+            347
+          ],
+          [
+            "fetid",
+            289
+          ],
+          [
+            "stair",
+            235
+          ],
+          [
+            "batch",
+            215
+          ],
+          [
+            "clint",
+            161
+          ],
+          [
+            "cliff",
+            56
+          ],
+          [
+            "fault",
+            48
+          ],
+          [
+            "tepid",
+            39
+          ],
+          [
+            "mammy",
+            31
+          ]
+        ]
+      },
+      "rank": 7,
+      "ranking_key": [
+        0,
+        43,
+        7,
+        1093,
+        500
+      ],
+      "gate": {
+        "solved_ge_341_of_347": false,
+        "zero_invalid_attempts": false,
+        "zero_repeated_output_attempts": false,
+        "zero_games_with_repeated_valid_guess": false,
+        "mean_turns_le_3_8": false,
+        "p95_turns_le_5": false,
+        "gate_passed": false
+      },
+      "failure_mode_summary": {
+        "solved": 0,
+        "dominant_repeated_output": [
+          "beast",
+          383
+        ],
+        "status_counts": {
+          "valid": 2039,
+          "invalid_lexicon": 26,
+          "invalid_format": 17
+        },
+        "note": "All games were unsolved. The raw-output and status distributions show whether the dominant failure was invalid decoding or a small set of legal repeated actions that ignored accumulated feedback."
+      }
+    },
+    {
+      "step": 1100,
+      "report_path": "reports/r1_valid347_step1100_raw.json",
+      "adapter_hashes": {
+        "adapter_config_sha256": "75702087f8e3137ad7a6b78758447a32aa2bbf7558dff559982950de8ea3e7cf",
+        "adapters_safetensors_sha256": "3f4d5bce327632e4496abf3f5ad3b973fd063b7b82a94c5631a6e24e9e717efd",
+        "source_step_safetensors_sha256": "3f4d5bce327632e4496abf3f5ad3b973fd063b7b82a94c5631a6e24e9e717efd"
+      },
+      "targets_evaluated": 347,
+      "target_subset_sha256": "9bb9dc423c0336f2e48bec07d1d6400538b4e2c5f0aa19b3de446e0dfef25376",
+      "is_full_split_evaluated": true,
+      "dataset_manifest_verified": true,
+      "split_config": {
+        "prompt_mode": "raw-history",
+        "decode": {
+          "temp": 0.0,
+          "max_new_tokens": 8,
+          "sampler": "greedy",
+          "output_postprocess": "strip_outer_whitespace_only"
+        },
+        "max_turns": 6,
+        "split": "valid",
+        "split_seed": 42,
+        "train_ratio": 0.7,
+        "val_ratio": 0.15,
+        "limit": null
+      },
+      "total_attempts": 2082,
+      "solved": 0,
+      "unsolved": 347,
+      "solve_rate": 0.0,
+      "mean_turns_failures_as_7": 7,
+      "median_turns": 7,
+      "p95_turns": 7.0,
+      "max_turns": 7,
+      "min_turns": 7,
+      "invalid_attempt_rate": 0.03362151777137368,
+      "invalid_attempts_count": 70,
+      "invalid_format_rate": 0.020172910662824207,
+      "invalid_format_count": 42,
+      "invalid_lexicon_rate": 0.013448607108549471,
+      "invalid_lexicon_count": 28,
+      "repeated_guess_rate": 0.9193083573487032,
+      "repeated_attempt_rate": 0.35685884691848907,
+      "repeated_output_attempt_rate": 0.36503362151777136,
+      "repeated_output_attempts_count": 760,
+      "games_with_repeated_valid_guess_count": 319,
+      "games_with_repeated_output_rate": 0.9596541786743515,
+      "candidate_guess_rate": 0.010437375745526839,
+      "candidate_consistency_rate": 1.0,
+      "feedback_integrity_rate": 1.0,
+      "unsolved_targets_count": 347,
+      "distributions": {
+        "status_counts": {
+          "valid": 2012,
+          "invalid_format": 42,
+          "invalid_lexicon": 28
+        },
+        "by_turn_and_status": {
+          "turn_1__valid": 347,
+          "turn_2__valid": 347,
+          "turn_3__valid": 347,
+          "turn_4__invalid_format": 12,
+          "turn_4__invalid_lexicon": 8,
+          "turn_4__valid": 327,
+          "turn_5__invalid_format": 13,
+          "turn_5__invalid_lexicon": 9,
+          "turn_5__valid": 325,
+          "turn_6__invalid_format": 17,
+          "turn_6__invalid_lexicon": 11,
+          "turn_6__valid": 319
+        },
+        "top_raw_outputs": [
+          [
+            "soare",
+            347
+          ],
+          [
+            "those",
+            143
+          ],
+          [
+            "awoke",
+            117
+          ],
+          [
+            "flora",
+            110
+          ],
+          [
+            "sheep",
+            88
+          ],
+          [
+            "abaca",
+            66
+          ],
+          [
+            "poppy",
+            62
+          ],
+          [
+            "moist",
+            60
+          ],
+          [
+            "toast",
+            55
+          ],
+          [
+            "frame",
+            51
+          ]
+        ]
+      },
+      "rank": 8,
+      "ranking_key": [
+        0,
+        70,
+        7,
+        760,
+        1100
+      ],
+      "gate": {
+        "solved_ge_341_of_347": false,
+        "zero_invalid_attempts": false,
+        "zero_repeated_output_attempts": false,
+        "zero_games_with_repeated_valid_guess": false,
+        "mean_turns_le_3_8": false,
+        "p95_turns_le_5": false,
+        "gate_passed": false
+      },
+      "failure_mode_summary": {
+        "solved": 0,
+        "dominant_repeated_output": [
+          "soare",
+          347
+        ],
+        "status_counts": {
+          "valid": 2012,
+          "invalid_format": 42,
+          "invalid_lexicon": 28
+        },
+        "note": "All games were unsolved. The raw-output and status distributions show whether the dominant failure was invalid decoding or a small set of legal repeated actions that ignored accumulated feedback."
+      }
+    },
+    {
+      "step": 700,
+      "report_path": "reports/r1_valid347_step700_raw.json",
+      "adapter_hashes": {
+        "adapter_config_sha256": "75702087f8e3137ad7a6b78758447a32aa2bbf7558dff559982950de8ea3e7cf",
+        "adapters_safetensors_sha256": "b83206108c2902c767f688ce2297167ca30998403d8531d8862d4cfcdf5aec00",
+        "source_step_safetensors_sha256": "b83206108c2902c767f688ce2297167ca30998403d8531d8862d4cfcdf5aec00"
+      },
+      "targets_evaluated": 347,
+      "target_subset_sha256": "9bb9dc423c0336f2e48bec07d1d6400538b4e2c5f0aa19b3de446e0dfef25376",
+      "is_full_split_evaluated": true,
+      "dataset_manifest_verified": true,
+      "split_config": {
+        "prompt_mode": "raw-history",
+        "decode": {
+          "temp": 0.0,
+          "max_new_tokens": 8,
+          "sampler": "greedy",
+          "output_postprocess": "strip_outer_whitespace_only"
+        },
+        "max_turns": 6,
+        "split": "valid",
+        "split_seed": 42,
+        "train_ratio": 0.7,
+        "val_ratio": 0.15,
+        "limit": null
+      },
+      "total_attempts": 2082,
+      "solved": 0,
+      "unsolved": 347,
+      "solve_rate": 0.0,
+      "mean_turns_failures_as_7": 7,
+      "median_turns": 7,
+      "p95_turns": 7.0,
+      "max_turns": 7,
+      "min_turns": 7,
+      "invalid_attempt_rate": 0.04755043227665706,
+      "invalid_attempts_count": 99,
+      "invalid_format_rate": 0.008645533141210375,
+      "invalid_format_count": 18,
+      "invalid_lexicon_rate": 0.03890489913544669,
+      "invalid_lexicon_count": 81,
+      "repeated_guess_rate": 0.6657060518731989,
+      "repeated_attempt_rate": 0.2622289460413515,
+      "repeated_output_attempt_rate": 0.276657060518732,
+      "repeated_output_attempts_count": 576,
+      "games_with_repeated_valid_guess_count": 231,
+      "games_with_repeated_output_rate": 0.7463976945244957,
+      "candidate_guess_rate": 0.0005042864346949068,
+      "candidate_consistency_rate": 1.0,
+      "feedback_integrity_rate": 1.0,
+      "unsolved_targets_count": 347,
+      "distributions": {
+        "status_counts": {
+          "valid": 1983,
+          "invalid_format": 18,
+          "invalid_lexicon": 81
+        },
+        "by_turn_and_status": {
+          "turn_1__valid": 347,
+          "turn_2__valid": 347,
+          "turn_3__invalid_format": 1,
+          "turn_3__invalid_lexicon": 2,
+          "turn_3__valid": 344,
+          "turn_4__invalid_format": 2,
+          "turn_4__invalid_lexicon": 20,
+          "turn_4__valid": 325,
+          "turn_5__invalid_format": 4,
+          "turn_5__invalid_lexicon": 27,
+          "turn_5__valid": 316,
+          "turn_6__invalid_format": 11,
+          "turn_6__invalid_lexicon": 32,
+          "turn_6__valid": 304
+        },
+        "top_raw_outputs": [
+          [
+            "soare",
+            347
+          ],
+          [
+            "chore",
+            287
+          ],
+          [
+            "ombre",
+            139
+          ],
+          [
+            "whole",
+            131
+          ],
+          [
+            "grime",
+            104
+          ],
+          [
+            "grand",
+            86
+          ],
+          [
+            "spied",
+            77
+          ],
+          [
+            "soapy",
+            67
+          ],
+          [
+            "motor",
+            59
+          ],
+          [
+            "moyer",
+            58
+          ]
+        ]
+      },
+      "rank": 9,
+      "ranking_key": [
+        0,
+        99,
+        7,
+        576,
+        700
+      ],
+      "gate": {
+        "solved_ge_341_of_347": false,
+        "zero_invalid_attempts": false,
+        "zero_repeated_output_attempts": false,
+        "zero_games_with_repeated_valid_guess": false,
+        "mean_turns_le_3_8": false,
+        "p95_turns_le_5": false,
+        "gate_passed": false
+      },
+      "failure_mode_summary": {
+        "solved": 0,
+        "dominant_repeated_output": [
+          "soare",
+          347
+        ],
+        "status_counts": {
+          "valid": 1983,
+          "invalid_format": 18,
+          "invalid_lexicon": 81
+        },
+        "note": "All games were unsolved. The raw-output and status distributions show whether the dominant failure was invalid decoding or a small set of legal repeated actions that ignored accumulated feedback."
+      }
+    },
+    {
+      "step": 800,
+      "report_path": "reports/r1_valid347_step800_raw.json",
+      "adapter_hashes": {
+        "adapter_config_sha256": "75702087f8e3137ad7a6b78758447a32aa2bbf7558dff559982950de8ea3e7cf",
+        "adapters_safetensors_sha256": "c26711c56ebf358fb20078586fced8d4998ac84c4fe0cac5b4029370bdf7fba6",
+        "source_step_safetensors_sha256": "c26711c56ebf358fb20078586fced8d4998ac84c4fe0cac5b4029370bdf7fba6"
+      },
+      "targets_evaluated": 347,
+      "target_subset_sha256": "9bb9dc423c0336f2e48bec07d1d6400538b4e2c5f0aa19b3de446e0dfef25376",
+      "is_full_split_evaluated": true,
+      "dataset_manifest_verified": true,
+      "split_config": {
+        "prompt_mode": "raw-history",
+        "decode": {
+          "temp": 0.0,
+          "max_new_tokens": 8,
+          "sampler": "greedy",
+          "output_postprocess": "strip_outer_whitespace_only"
+        },
+        "max_turns": 6,
+        "split": "valid",
+        "split_seed": 42,
+        "train_ratio": 0.7,
+        "val_ratio": 0.15,
+        "limit": null
+      },
+      "total_attempts": 2082,
+      "solved": 0,
+      "unsolved": 347,
+      "solve_rate": 0.0,
+      "mean_turns_failures_as_7": 7,
+      "median_turns": 7,
+      "p95_turns": 7.0,
+      "max_turns": 7,
+      "min_turns": 7,
+      "invalid_attempt_rate": 0.06628242074927954,
+      "invalid_attempts_count": 138,
+      "invalid_format_rate": 0.052833813640730067,
+      "invalid_format_count": 110,
+      "invalid_lexicon_rate": 0.013448607108549471,
+      "invalid_lexicon_count": 28,
+      "repeated_guess_rate": 0.7377521613832853,
+      "repeated_attempt_rate": 0.2906378600823045,
+      "repeated_output_attempt_rate": 0.30931796349663787,
+      "repeated_output_attempts_count": 644,
+      "games_with_repeated_valid_guess_count": 256,
+      "games_with_repeated_output_rate": 0.8501440922190202,
+      "candidate_guess_rate": 0.013888888888888888,
+      "candidate_consistency_rate": 1.0,
+      "feedback_integrity_rate": 1.0,
+      "unsolved_targets_count": 347,
+      "distributions": {
+        "status_counts": {
+          "valid": 1944,
+          "invalid_format": 110,
+          "invalid_lexicon": 28
+        },
+        "by_turn_and_status": {
+          "turn_1__valid": 347,
+          "turn_2__valid": 347,
+          "turn_3__invalid_format": 8,
+          "turn_3__invalid_lexicon": 1,
+          "turn_3__valid": 338,
+          "turn_4__invalid_format": 19,
+          "turn_4__invalid_lexicon": 5,
+          "turn_4__valid": 323,
+          "turn_5__invalid_format": 38,
+          "turn_5__invalid_lexicon": 8,
+          "turn_5__valid": 301,
+          "turn_6__invalid_format": 45,
+          "turn_6__invalid_lexicon": 14,
+          "turn_6__valid": 288
+        },
+        "top_raw_outputs": [
+          [
+            "soare",
+            347
+          ],
+          [
+            "swept",
+            106
+          ],
+          [
+            "safer",
+            86
+          ],
+          [
+            "abamp",
+            84
+          ],
+          [
+            "satyr",
+            83
+          ],
+          [
+            "place",
+            59
+          ],
+          [
+            "acute",
+            56
+          ],
+          [
+            "south",
+            55
+          ],
+          [
+            "fibre",
+            40
+          ],
+          [
+            "facet",
+            37
+          ]
+        ]
+      },
+      "rank": 10,
+      "ranking_key": [
+        0,
+        138,
+        7,
+        644,
+        800
+      ],
+      "gate": {
+        "solved_ge_341_of_347": false,
+        "zero_invalid_attempts": false,
+        "zero_repeated_output_attempts": false,
+        "zero_games_with_repeated_valid_guess": false,
+        "mean_turns_le_3_8": false,
+        "p95_turns_le_5": false,
+        "gate_passed": false
+      },
+      "failure_mode_summary": {
+        "solved": 0,
+        "dominant_repeated_output": [
+          "soare",
+          347
+        ],
+        "status_counts": {
+          "valid": 1944,
+          "invalid_format": 110,
+          "invalid_lexicon": 28
+        },
+        "note": "All games were unsolved. The raw-output and status distributions show whether the dominant failure was invalid decoding or a small set of legal repeated actions that ignored accumulated feedback."
+      }
+    },
+    {
+      "step": 200,
+      "report_path": "reports/r1_valid347_step200_raw.json",
+      "adapter_hashes": {
+        "adapter_config_sha256": "75702087f8e3137ad7a6b78758447a32aa2bbf7558dff559982950de8ea3e7cf",
+        "adapters_safetensors_sha256": "c3da64dfe11b1dd8508c6464ad0960ec617dea9d0d738bf88621ea7876fdc7e9",
+        "source_step_safetensors_sha256": "c3da64dfe11b1dd8508c6464ad0960ec617dea9d0d738bf88621ea7876fdc7e9"
+      },
+      "targets_evaluated": 347,
+      "target_subset_sha256": "9bb9dc423c0336f2e48bec07d1d6400538b4e2c5f0aa19b3de446e0dfef25376",
+      "is_full_split_evaluated": true,
+      "dataset_manifest_verified": true,
+      "split_config": {
+        "prompt_mode": "raw-history",
+        "decode": {
+          "temp": 0.0,
+          "max_new_tokens": 8,
+          "sampler": "greedy",
+          "output_postprocess": "strip_outer_whitespace_only"
+        },
+        "max_turns": 6,
+        "split": "valid",
+        "split_seed": 42,
+        "train_ratio": 0.7,
+        "val_ratio": 0.15,
+        "limit": null
+      },
+      "total_attempts": 2082,
+      "solved": 0,
+      "unsolved": 347,
+      "solve_rate": 0.0,
+      "mean_turns_failures_as_7": 7,
+      "median_turns": 7,
+      "p95_turns": 7.0,
+      "max_turns": 7,
+      "min_turns": 7,
+      "invalid_attempt_rate": 0.2627281460134486,
+      "invalid_attempts_count": 547,
+      "invalid_format_rate": 0.0,
+      "invalid_format_count": 0,
+      "invalid_lexicon_rate": 0.2627281460134486,
+      "invalid_lexicon_count": 547,
+      "repeated_guess_rate": 0.7031700288184438,
+      "repeated_attempt_rate": 0.6175895765472312,
+      "repeated_output_attempt_rate": 0.664745437079731,
+      "repeated_output_attempts_count": 1384,
+      "games_with_repeated_valid_guess_count": 244,
+      "games_with_repeated_output_rate": 1.0,
+      "candidate_guess_rate": 0.2260586319218241,
+      "candidate_consistency_rate": 1.0,
+      "feedback_integrity_rate": 1.0,
+      "unsolved_targets_count": 347,
+      "distributions": {
+        "status_counts": {
+          "valid": 1535,
+          "invalid_lexicon": 547
+        },
+        "by_turn_and_status": {
+          "turn_1__valid": 347,
+          "turn_2__invalid_lexicon": 103,
+          "turn_2__valid": 244,
+          "turn_3__invalid_lexicon": 111,
+          "turn_3__valid": 236,
+          "turn_4__invalid_lexicon": 111,
+          "turn_4__valid": 236,
+          "turn_5__invalid_lexicon": 111,
+          "turn_5__valid": 236,
+          "turn_6__invalid_lexicon": 111,
+          "turn_6__valid": 236
+        },
+        "top_raw_outputs": [
+          [
+            "flume",
+            1097
+          ],
+          [
+            "flore",
+            547
+          ],
+          [
+            "froze",
+            369
+          ],
+          [
+            "floss",
+            69
+          ]
+        ]
+      },
+      "rank": 11,
+      "ranking_key": [
+        0,
+        547,
+        7,
+        1384,
+        200
+      ],
+      "gate": {
+        "solved_ge_341_of_347": false,
+        "zero_invalid_attempts": false,
+        "zero_repeated_output_attempts": false,
+        "zero_games_with_repeated_valid_guess": false,
+        "mean_turns_le_3_8": false,
+        "p95_turns_le_5": false,
+        "gate_passed": false
+      },
+      "failure_mode_summary": {
+        "solved": 0,
+        "dominant_repeated_output": [
+          "flume",
+          1097
+        ],
+        "status_counts": {
+          "valid": 1535,
+          "invalid_lexicon": 547
+        },
+        "note": "All games were unsolved. The raw-output and status distributions show whether the dominant failure was invalid decoding or a small set of legal repeated actions that ignored accumulated feedback."
+      }
+    },
+    {
+      "step": 600,
+      "report_path": "reports/r1_valid347_step600_raw.json",
+      "adapter_hashes": {
+        "adapter_config_sha256": "75702087f8e3137ad7a6b78758447a32aa2bbf7558dff559982950de8ea3e7cf",
+        "adapters_safetensors_sha256": "58dc22e11d27ae233a1c8ac218e5219be49b3b410c5dbc95bb0a08099443b755",
+        "source_step_safetensors_sha256": "58dc22e11d27ae233a1c8ac218e5219be49b3b410c5dbc95bb0a08099443b755"
+      },
+      "targets_evaluated": 347,
+      "target_subset_sha256": "9bb9dc423c0336f2e48bec07d1d6400538b4e2c5f0aa19b3de446e0dfef25376",
+      "is_full_split_evaluated": true,
+      "dataset_manifest_verified": true,
+      "split_config": {
+        "prompt_mode": "raw-history",
+        "decode": {
+          "temp": 0.0,
+          "max_new_tokens": 8,
+          "sampler": "greedy",
+          "output_postprocess": "strip_outer_whitespace_only"
+        },
+        "max_turns": 6,
+        "split": "valid",
+        "split_seed": 42,
+        "train_ratio": 0.7,
+        "val_ratio": 0.15,
+        "limit": null
+      },
+      "total_attempts": 2082,
+      "solved": 0,
+      "unsolved": 347,
+      "solve_rate": 0.0,
+      "mean_turns_failures_as_7": 7,
+      "median_turns": 7,
+      "p95_turns": 7.0,
+      "max_turns": 7,
+      "min_turns": 7,
+      "invalid_attempt_rate": 0.27905859750240153,
+      "invalid_attempts_count": 581,
+      "invalid_format_rate": 0.03506243996157541,
+      "invalid_format_count": 73,
+      "invalid_lexicon_rate": 0.24399615754082613,
+      "invalid_lexicon_count": 508,
+      "repeated_guess_rate": 0.5100864553314121,
+      "repeated_attempt_rate": 0.2858094603597602,
+      "repeated_output_attempt_rate": 0.40634005763688763,
+      "repeated_output_attempts_count": 846,
+      "games_with_repeated_valid_guess_count": 177,
+      "games_with_repeated_output_rate": 0.9452449567723343,
+      "candidate_guess_rate": 0.0006662225183211193,
+      "candidate_consistency_rate": 1.0,
+      "feedback_integrity_rate": 1.0,
+      "unsolved_targets_count": 347,
+      "distributions": {
+        "status_counts": {
+          "valid": 1501,
+          "invalid_lexicon": 508,
+          "invalid_format": 73
+        },
+        "by_turn_and_status": {
+          "turn_1__valid": 347,
+          "turn_2__valid": 347,
+          "turn_3__invalid_format": 4,
+          "turn_3__invalid_lexicon": 105,
+          "turn_3__valid": 238,
+          "turn_4__invalid_format": 21,
+          "turn_4__invalid_lexicon": 126,
+          "turn_4__valid": 200,
+          "turn_5__invalid_format": 24,
+          "turn_5__invalid_lexicon": 137,
+          "turn_5__valid": 186,
+          "turn_6__invalid_format": 24,
+          "turn_6__invalid_lexicon": 140,
+          "turn_6__valid": 183
+        },
+        "top_raw_outputs": [
+          [
+            "tapot",
+            379
+          ],
+          [
+            "soare",
+            347
+          ],
+          [
+            "cloot",
+            243
+          ],
+          [
+            "judge",
+            111
+          ],
+          [
+            "foggy",
+            95
+          ],
+          [
+            "sauce",
+            95
+          ],
+          [
+            "dudge",
+            78
+          ],
+          [
+            "hobby",
+            76
+          ],
+          [
+            "tease",
+            67
+          ],
+          [
+            "tack",
+            66
+          ]
+        ]
+      },
+      "rank": 12,
+      "ranking_key": [
+        0,
+        581,
+        7,
+        846,
+        600
+      ],
+      "gate": {
+        "solved_ge_341_of_347": false,
+        "zero_invalid_attempts": false,
+        "zero_repeated_output_attempts": false,
+        "zero_games_with_repeated_valid_guess": false,
+        "mean_turns_le_3_8": false,
+        "p95_turns_le_5": false,
+        "gate_passed": false
+      },
+      "failure_mode_summary": {
+        "solved": 0,
+        "dominant_repeated_output": [
+          "tapot",
+          379
+        ],
+        "status_counts": {
+          "valid": 1501,
+          "invalid_lexicon": 508,
+          "invalid_format": 73
+        },
+        "note": "All games were unsolved. The raw-output and status distributions show whether the dominant failure was invalid decoding or a small set of legal repeated actions that ignored accumulated feedback."
+      }
+    }
+  ],
+  "winner_step": 1200,
+  "winner_gate_passed": false,
+  "overall_summary": "Winner: step 1200 (solved 3/347, invalid_attempts=138, repeated_output_attempts=782, games_with_repeated_valid_guess=293, mean_turns=6.962536023054755, p95_turns=7.0). Acceptance gate passed: False."
+}

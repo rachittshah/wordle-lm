@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """
-Build the final r0_600_v2 full-validation (347 targets) sweep report:
-ranks the given full-validation evaluate_model.py reports by the
+Build a full-validation (347 targets) checkpoint sweep report. It ranks the
+given full-validation evaluate_model.py reports by the
 predeclared tuple, picks a single winner, and records detailed
-metrics/distributions plus a check against the raw-history acceptance
-gate (>=341/347 solved, zero invalid, mean<=3.8, p95<=5).
+metrics/distributions plus a check against the raw-history acceptance gate
+(>=341/347 solved, zero invalid/repeated outputs/repeated valid guesses,
+mean<=3.8, p95<=5).
 """
 import argparse
 import collections
@@ -21,6 +22,8 @@ GATE = {
     'min_solved': 341,
     'total_games': 347,
     'max_invalid_attempts': 0,
+    'max_repeated_output_attempts': 0,
+    'max_games_with_repeated_valid_guess': 0,
     'max_mean_turns_failures_as_7': 3.8,
     'max_p95_turns': 5,
 }
@@ -60,6 +63,9 @@ def load_entry(report_path, step, adapter_manifest_path):
 
     invalid_attempts_count = round(metrics['invalid_attempt_rate'] * total_attempts)
     repeated_output_attempts_count = round(metrics['repeated_output_attempt_rate'] * total_attempts)
+    games_with_repeated_valid_guess_count = round(
+        metrics['repeated_guess_rate'] * metrics['total_games']
+    )
 
     entry = {
         'step': step,
@@ -96,12 +102,12 @@ def load_entry(report_path, step, adapter_manifest_path):
         'repeated_attempt_rate': metrics['repeated_attempt_rate'],
         'repeated_output_attempt_rate': metrics['repeated_output_attempt_rate'],
         'repeated_output_attempts_count': repeated_output_attempts_count,
+        'games_with_repeated_valid_guess_count': games_with_repeated_valid_guess_count,
         'games_with_repeated_output_rate': metrics['games_with_repeated_output_rate'],
         'candidate_guess_rate': metrics['candidate_guess_rate'],
         'candidate_consistency_rate': metrics['candidate_consistency_rate'],
         'feedback_integrity_rate': metrics['feedback_integrity_rate'],
         'unsolved_targets_count': len(metrics.get('unsolved_targets', [])),
-        'failures': report['failures'],
         'distributions': distributions(report['generation_trace']),
     }
     return entry
@@ -111,6 +117,13 @@ def gate_check(entry):
     checks = {
         'solved_ge_341_of_347': entry['solved'] >= GATE['min_solved'] and entry['targets_evaluated'] == GATE['total_games'],
         'zero_invalid_attempts': entry['invalid_attempts_count'] == GATE['max_invalid_attempts'],
+        'zero_repeated_output_attempts': (
+            entry['repeated_output_attempts_count'] == GATE['max_repeated_output_attempts']
+        ),
+        'zero_games_with_repeated_valid_guess': (
+            entry['games_with_repeated_valid_guess_count']
+            == GATE['max_games_with_repeated_valid_guess']
+        ),
         'mean_turns_le_3_8': entry['mean_turns_failures_as_7'] <= GATE['max_mean_turns_failures_as_7'],
         'p95_turns_le_5': (entry['p95_turns'] is not None) and (entry['p95_turns'] <= GATE['max_p95_turns']),
     }
@@ -121,22 +134,28 @@ def gate_check(entry):
 def summarize_failure_modes(entry):
     top_outputs = entry['distributions']['top_raw_outputs']
     dominant = top_outputs[0] if top_outputs else None
+    if entry['solved'] == 0:
+        note = (
+            'All games were unsolved. The raw-output and status distributions '
+            'show whether the dominant failure was invalid decoding or a small '
+            'set of legal repeated actions that ignored accumulated feedback.'
+        )
+    else:
+        note = (
+            f"Only {entry['solved']}/{entry['targets_evaluated']} games were solved. "
+            'The raw-output and status distributions still show severe '
+            'repetition/non-adaptation, so this checkpoint is not promotable.'
+        )
     return {
         'solved': entry['solved'],
         'dominant_repeated_output': dominant,
         'status_counts': entry['distributions']['status_counts'],
-        'note': (
-            'All games unsolved; model repeatedly emits a small fixed set of '
-            'raw outputs across turns regardless of accumulated feedback '
-            '(see distributions.top_raw_outputs and by_turn_and_status), '
-            'indicating the adapter has not learned to condition guesses on '
-            'game history at this checkpoint/training budget.'
-        ),
+        'note': note,
     }
 
 
 def parse_args():
-    parser = argparse.ArgumentParser(description='Build final r0 valid347 sweep + gate report')
+    parser = argparse.ArgumentParser(description='Build a full valid347 sweep + gate report')
     parser.add_argument('--run-name', required=True)
     parser.add_argument('--steps', required=True, type=int, nargs='+')
     parser.add_argument('--report-template', required=True)
@@ -189,6 +208,9 @@ def main():
             f"Winner: step {winner['step']} "
             f"(solved {winner['solved']}/{winner['targets_evaluated']}, "
             f"invalid_attempts={winner['invalid_attempts_count']}, "
+            f"repeated_output_attempts={winner['repeated_output_attempts_count']}, "
+            f"games_with_repeated_valid_guess="
+            f"{winner['games_with_repeated_valid_guess_count']}, "
             f"mean_turns={winner['mean_turns_failures_as_7']}, "
             f"p95_turns={winner['p95_turns']}). "
             f"Acceptance gate passed: {winner['gate']['gate_passed']}."
