@@ -1,0 +1,1048 @@
+{
+  "acceptance_gate_definition": {
+    "max_games_with_repeated_valid_guess": 0,
+    "max_invalid_attempts": 0,
+    "max_mean_turns_failures_as_7": 3.8,
+    "max_p95_turns": 5,
+    "max_repeated_output_attempts": 0,
+    "min_solved": 341,
+    "total_games": 347
+  },
+  "arms": {
+    "anchor_control": {
+      "ranked_checkpoints": [
+        {
+          "adapter_config_sha256": "be6d3d5d07191771382201565d5f97a75ca051dd8d7f30a1571e5c8739abfd94",
+          "adapter_weight_sha256": "7e217d3ce47590f0ca1e0162d066949c8d6440920fc0ceda6c162de236cd9e38",
+          "arm": "anchor_control",
+          "checkpoint_manifest_sha256": "dbfe15dc79f34cd2eea9f4e94a3a3cfaad988e07b136ba9220f85e9e31f83c54",
+          "checkpoint_path": "artifacts/checkpoints/lfm2_350m_qlora_r2_anchor_control_step_400",
+          "environment": {
+            "platform": "macOS-26.6.1-arm64-arm-64bit-Mach-O",
+            "python_version": "3.14.3 (main, Feb  3 2026, 15:32:20) [Clang 17.0.0 (clang-1700.6.3.2)]"
+          },
+          "first_turn_prompt_sha256": "797c361d53cad2cd9f3363bbb076bd71e621e3de3cf8b5c0c0cab547bc3b0945",
+          "games_with_repeated_output_count": 250,
+          "games_with_repeated_valid_guess_count": 215,
+          "gate": {
+            "gate_passed": false,
+            "mean_turns_le_3_8": false,
+            "p95_turns_le_5": false,
+            "solved_ge_341_of_347": false,
+            "zero_games_with_repeated_valid_guess": false,
+            "zero_invalid_attempts": false,
+            "zero_repeated_output_attempts": false
+          },
+          "global_rank": 1,
+          "invalid_attempts_count": 113,
+          "invalid_format_count": 62,
+          "invalid_lexicon_count": 51,
+          "invalid_type_count": 0,
+          "max_turns": 7,
+          "mean_turns_failures_as_7": 6.7982708933717575,
+          "median_turns": 7,
+          "min_turns": 2,
+          "p95_turns": 7.0,
+          "rank_within_arm": 1,
+          "ranking_key": [
+            -17,
+            113,
+            6.7982708933717575,
+            464,
+            400
+          ],
+          "repeated_output_attempts_count": 464,
+          "repeated_valid_attempts_count": 397,
+          "report_path": "reports/r2_anchor_control_valid347_step400_raw.json",
+          "report_sha256": "d6c79270a7343bd99580b3a066454f6506ed4dac6eb3f81ca953531b72862a91",
+          "solve_rate": 0.04899135446685879,
+          "solved": 17,
+          "status_counts": {
+            "invalid_format": 62,
+            "invalid_lexicon": 51,
+            "valid": 1916
+          },
+          "step": 400,
+          "target_subset_sha256": "9bb9dc423c0336f2e48bec07d1d6400538b4e2c5f0aa19b3de446e0dfef25376",
+          "targets_evaluated": 347,
+          "top_raw_outputs": [
+            [
+              "soare",
+              347
+            ],
+            [
+              "clint",
+              79
+            ],
+            [
+              "aband",
+              55
+            ],
+            [
+              "thumb",
+              49
+            ],
+            [
+              "bech",
+              28
+            ],
+            [
+              "thilk",
+              21
+            ],
+            [
+              "again",
+              20
+            ],
+            [
+              "feted",
+              20
+            ],
+            [
+              "patty",
+              19
+            ],
+            [
+              "salon",
+              19
+            ]
+          ],
+          "total_attempts": 2029,
+          "unsolved": 330
+        },
+        {
+          "adapter_config_sha256": "be6d3d5d07191771382201565d5f97a75ca051dd8d7f30a1571e5c8739abfd94",
+          "adapter_weight_sha256": "975986c1b351a864c66226a2332c75b80c9b9623f9fcf5fa9d7bfe21ad282ef1",
+          "arm": "anchor_control",
+          "checkpoint_manifest_sha256": "0bdccbfd3e34a32d0113b837debd59e28b5fdf6d8ac1b779e3d601510368222f",
+          "checkpoint_path": "artifacts/checkpoints/lfm2_350m_qlora_r2_anchor_control_step_100",
+          "environment": {
+            "platform": "macOS-26.6.1-arm64-arm-64bit-Mach-O",
+            "python_version": "3.14.3 (main, Feb  3 2026, 15:32:20) [Clang 17.0.0 (clang-1700.6.3.2)]"
+          },
+          "first_turn_prompt_sha256": "797c361d53cad2cd9f3363bbb076bd71e621e3de3cf8b5c0c0cab547bc3b0945",
+          "games_with_repeated_output_count": 185,
+          "games_with_repeated_valid_guess_count": 173,
+          "gate": {
+            "gate_passed": false,
+            "mean_turns_le_3_8": false,
+            "p95_turns_le_5": false,
+            "solved_ge_341_of_347": false,
+            "zero_games_with_repeated_valid_guess": false,
+            "zero_invalid_attempts": false,
+            "zero_repeated_output_attempts": false
+          },
+          "global_rank": 4,
+          "invalid_attempts_count": 44,
+          "invalid_format_count": 29,
+          "invalid_lexicon_count": 15,
+          "invalid_type_count": 0,
+          "max_turns": 7,
+          "mean_turns_failures_as_7": 6.916426512968299,
+          "median_turns": 7,
+          "min_turns": 2,
+          "p95_turns": 7.0,
+          "rank_within_arm": 2,
+          "ranking_key": [
+            -8,
+            44,
+            6.916426512968299,
+            318,
+            100
+          ],
+          "repeated_output_attempts_count": 318,
+          "repeated_valid_attempts_count": 298,
+          "report_path": "reports/r2_anchor_control_valid347_step100_raw.json",
+          "report_sha256": "ac24ffdb9ddbf0fd58aa3b0dd65e7ec19c37d2a4a2121b17b20dea1e8af9268a",
+          "solve_rate": 0.023054755043227664,
+          "solved": 8,
+          "status_counts": {
+            "invalid_format": 29,
+            "invalid_lexicon": 15,
+            "valid": 2017
+          },
+          "step": 100,
+          "target_subset_sha256": "9bb9dc423c0336f2e48bec07d1d6400538b4e2c5f0aa19b3de446e0dfef25376",
+          "targets_evaluated": 347,
+          "top_raw_outputs": [
+            [
+              "soare",
+              347
+            ],
+            [
+              "clint",
+              107
+            ],
+            [
+              "dampy",
+              81
+            ],
+            [
+              "unzip",
+              64
+            ],
+            [
+              "abaca",
+              36
+            ],
+            [
+              "abaft",
+              34
+            ],
+            [
+              "clank",
+              30
+            ],
+            [
+              "riyal",
+              28
+            ],
+            [
+              "brisk",
+              25
+            ],
+            [
+              "clerk",
+              25
+            ]
+          ],
+          "total_attempts": 2061,
+          "unsolved": 339
+        },
+        {
+          "adapter_config_sha256": "be6d3d5d07191771382201565d5f97a75ca051dd8d7f30a1571e5c8739abfd94",
+          "adapter_weight_sha256": "0cf0b26e8d2ca57950d3e25a5a11788cbc98704ef73bae08e1dbab26faa98531",
+          "arm": "anchor_control",
+          "checkpoint_manifest_sha256": "3eb2bf13423059644342062c8f815a35fccff9c913482407c7fa526fda549ae8",
+          "checkpoint_path": "artifacts/checkpoints/lfm2_350m_qlora_r2_anchor_control_step_300",
+          "environment": {
+            "platform": "macOS-26.6.1-arm64-arm-64bit-Mach-O",
+            "python_version": "3.14.3 (main, Feb  3 2026, 15:32:20) [Clang 17.0.0 (clang-1700.6.3.2)]"
+          },
+          "first_turn_prompt_sha256": "797c361d53cad2cd9f3363bbb076bd71e621e3de3cf8b5c0c0cab547bc3b0945",
+          "games_with_repeated_output_count": 252,
+          "games_with_repeated_valid_guess_count": 223,
+          "gate": {
+            "gate_passed": false,
+            "mean_turns_le_3_8": false,
+            "p95_turns_le_5": false,
+            "solved_ge_341_of_347": false,
+            "zero_games_with_repeated_valid_guess": false,
+            "zero_invalid_attempts": false,
+            "zero_repeated_output_attempts": false
+          },
+          "global_rank": 6,
+          "invalid_attempts_count": 85,
+          "invalid_format_count": 48,
+          "invalid_lexicon_count": 37,
+          "invalid_type_count": 0,
+          "max_turns": 7,
+          "mean_turns_failures_as_7": 6.916426512968299,
+          "median_turns": 7,
+          "min_turns": 2,
+          "p95_turns": 7.0,
+          "rank_within_arm": 3,
+          "ranking_key": [
+            -8,
+            85,
+            6.916426512968299,
+            472,
+            300
+          ],
+          "repeated_output_attempts_count": 472,
+          "repeated_valid_attempts_count": 427,
+          "report_path": "reports/r2_anchor_control_valid347_step300_raw.json",
+          "report_sha256": "a6969850fc959ac39ed4a5bfe98ed0a78d720039d0db37b49e7cd7c3955445a2",
+          "solve_rate": 0.023054755043227664,
+          "solved": 8,
+          "status_counts": {
+            "invalid_format": 48,
+            "invalid_lexicon": 37,
+            "valid": 1976
+          },
+          "step": 300,
+          "target_subset_sha256": "9bb9dc423c0336f2e48bec07d1d6400538b4e2c5f0aa19b3de446e0dfef25376",
+          "targets_evaluated": 347,
+          "top_raw_outputs": [
+            [
+              "soare",
+              347
+            ],
+            [
+              "clint",
+              67
+            ],
+            [
+              "equip",
+              29
+            ],
+            [
+              "gourd",
+              26
+            ],
+            [
+              "baffs",
+              23
+            ],
+            [
+              "spunk",
+              23
+            ],
+            [
+              "gavel",
+              21
+            ],
+            [
+              "skunk",
+              18
+            ],
+            [
+              "abaft",
+              17
+            ],
+            [
+              "denet",
+              17
+            ]
+          ],
+          "total_attempts": 2061,
+          "unsolved": 339
+        },
+        {
+          "adapter_config_sha256": "be6d3d5d07191771382201565d5f97a75ca051dd8d7f30a1571e5c8739abfd94",
+          "adapter_weight_sha256": "09c8c5c45e43612c811687446aa3118b8ae97c7808f0d021322aecc4a92e3460",
+          "arm": "anchor_control",
+          "checkpoint_manifest_sha256": "9551c9f19662d9ae7ea4130016e70ac72890c361194438599d34305d47f142d3",
+          "checkpoint_path": "artifacts/checkpoints/lfm2_350m_qlora_r2_anchor_control_step_200",
+          "environment": {
+            "platform": "macOS-26.6.1-arm64-arm-64bit-Mach-O",
+            "python_version": "3.14.3 (main, Feb  3 2026, 15:32:20) [Clang 17.0.0 (clang-1700.6.3.2)]"
+          },
+          "first_turn_prompt_sha256": "797c361d53cad2cd9f3363bbb076bd71e621e3de3cf8b5c0c0cab547bc3b0945",
+          "games_with_repeated_output_count": 234,
+          "games_with_repeated_valid_guess_count": 212,
+          "gate": {
+            "gate_passed": false,
+            "mean_turns_le_3_8": false,
+            "p95_turns_le_5": false,
+            "solved_ge_341_of_347": false,
+            "zero_games_with_repeated_valid_guess": false,
+            "zero_invalid_attempts": false,
+            "zero_repeated_output_attempts": false
+          },
+          "global_rank": 8,
+          "invalid_attempts_count": 63,
+          "invalid_format_count": 39,
+          "invalid_lexicon_count": 24,
+          "invalid_type_count": 0,
+          "max_turns": 7,
+          "mean_turns_failures_as_7": 6.92507204610951,
+          "median_turns": 7,
+          "min_turns": 2,
+          "p95_turns": 7.0,
+          "rank_within_arm": 4,
+          "ranking_key": [
+            -7,
+            63,
+            6.92507204610951,
+            430,
+            200
+          ],
+          "repeated_output_attempts_count": 430,
+          "repeated_valid_attempts_count": 393,
+          "report_path": "reports/r2_anchor_control_valid347_step200_raw.json",
+          "report_sha256": "ec87aab5f05889a8d71b4e9d63684b4e4ad2d61459134fea572b330d0768a5b7",
+          "solve_rate": 0.020172910662824207,
+          "solved": 7,
+          "status_counts": {
+            "invalid_format": 39,
+            "invalid_lexicon": 24,
+            "valid": 2000
+          },
+          "step": 200,
+          "target_subset_sha256": "9bb9dc423c0336f2e48bec07d1d6400538b4e2c5f0aa19b3de446e0dfef25376",
+          "targets_evaluated": 347,
+          "top_raw_outputs": [
+            [
+              "soare",
+              347
+            ],
+            [
+              "clint",
+              90
+            ],
+            [
+              "carve",
+              58
+            ],
+            [
+              "truck",
+              31
+            ],
+            [
+              "abamp",
+              27
+            ],
+            [
+              "dampy",
+              26
+            ],
+            [
+              "welk",
+              25
+            ],
+            [
+              "unzip",
+              25
+            ],
+            [
+              "cried",
+              24
+            ],
+            [
+              "flesh",
+              24
+            ]
+          ],
+          "total_attempts": 2063,
+          "unsolved": 340
+        }
+      ],
+      "winner_gate_passed": false,
+      "winner_step": 400
+    },
+    "contrast": {
+      "ranked_checkpoints": [
+        {
+          "adapter_config_sha256": "f6f865986ca7c3d5f89901f41b7061721932123b9bf86c681e93db086f2c76fb",
+          "adapter_weight_sha256": "ee1009a427bdaddc21c69aaa6d6410f3ddf6e923f509b36c300d59f433e6481f",
+          "arm": "contrast",
+          "checkpoint_manifest_sha256": "22e9b3598df5ce9698b63edd9493e8a3c8fa05d25899e1738f19f03d7f4df07e",
+          "checkpoint_path": "artifacts/checkpoints/lfm2_350m_qlora_r2_history_contrast_step_400",
+          "environment": {
+            "platform": "macOS-26.6.1-arm64-arm-64bit-Mach-O",
+            "python_version": "3.14.3 (main, Feb  3 2026, 15:32:20) [Clang 17.0.0 (clang-1700.6.3.2)]"
+          },
+          "first_turn_prompt_sha256": "797c361d53cad2cd9f3363bbb076bd71e621e3de3cf8b5c0c0cab547bc3b0945",
+          "games_with_repeated_output_count": 258,
+          "games_with_repeated_valid_guess_count": 227,
+          "gate": {
+            "gate_passed": false,
+            "mean_turns_le_3_8": false,
+            "p95_turns_le_5": false,
+            "solved_ge_341_of_347": false,
+            "zero_games_with_repeated_valid_guess": false,
+            "zero_invalid_attempts": false,
+            "zero_repeated_output_attempts": false
+          },
+          "global_rank": 2,
+          "invalid_attempts_count": 106,
+          "invalid_format_count": 64,
+          "invalid_lexicon_count": 42,
+          "invalid_type_count": 0,
+          "max_turns": 7,
+          "mean_turns_failures_as_7": 6.815561959654179,
+          "median_turns": 7,
+          "min_turns": 2,
+          "p95_turns": 7.0,
+          "rank_within_arm": 1,
+          "ranking_key": [
+            -16,
+            106,
+            6.815561959654179,
+            502,
+            400
+          ],
+          "repeated_output_attempts_count": 502,
+          "repeated_valid_attempts_count": 441,
+          "report_path": "reports/r2_history_contrast_valid347_step400_raw.json",
+          "report_sha256": "e94367811a06e254a6a6d0a5334d801351eaf1a967516bb91c1b00e54960c568",
+          "solve_rate": 0.04610951008645533,
+          "solved": 16,
+          "status_counts": {
+            "invalid_format": 64,
+            "invalid_lexicon": 42,
+            "valid": 1928
+          },
+          "step": 400,
+          "target_subset_sha256": "9bb9dc423c0336f2e48bec07d1d6400538b4e2c5f0aa19b3de446e0dfef25376",
+          "targets_evaluated": 347,
+          "top_raw_outputs": [
+            [
+              "soare",
+              347
+            ],
+            [
+              "clint",
+              69
+            ],
+            [
+              "aband",
+              63
+            ],
+            [
+              "bech",
+              32
+            ],
+            [
+              "sulky",
+              24
+            ],
+            [
+              "thilk",
+              23
+            ],
+            [
+              "sloop",
+              23
+            ],
+            [
+              "leery",
+              21
+            ],
+            [
+              "feted",
+              20
+            ],
+            [
+              "patty",
+              19
+            ]
+          ],
+          "total_attempts": 2034,
+          "unsolved": 331
+        },
+        {
+          "adapter_config_sha256": "f6f865986ca7c3d5f89901f41b7061721932123b9bf86c681e93db086f2c76fb",
+          "adapter_weight_sha256": "bcbcc1d29dcd11db7f082005801ea36b0c0290952581bec4d238288638c70ccc",
+          "arm": "contrast",
+          "checkpoint_manifest_sha256": "c87fd350bd01bfc0a56fcb7cb18dc7b86584085293be746a5ceaf9add8e5dbb5",
+          "checkpoint_path": "artifacts/checkpoints/lfm2_350m_qlora_r2_history_contrast_step_200",
+          "environment": {
+            "platform": "macOS-26.6.1-arm64-arm-64bit-Mach-O",
+            "python_version": "3.14.3 (main, Feb  3 2026, 15:32:20) [Clang 17.0.0 (clang-1700.6.3.2)]"
+          },
+          "first_turn_prompt_sha256": "797c361d53cad2cd9f3363bbb076bd71e621e3de3cf8b5c0c0cab547bc3b0945",
+          "games_with_repeated_output_count": 239,
+          "games_with_repeated_valid_guess_count": 218,
+          "gate": {
+            "gate_passed": false,
+            "mean_turns_le_3_8": false,
+            "p95_turns_le_5": false,
+            "solved_ge_341_of_347": false,
+            "zero_games_with_repeated_valid_guess": false,
+            "zero_invalid_attempts": false,
+            "zero_repeated_output_attempts": false
+          },
+          "global_rank": 3,
+          "invalid_attempts_count": 59,
+          "invalid_format_count": 39,
+          "invalid_lexicon_count": 20,
+          "invalid_type_count": 0,
+          "max_turns": 7,
+          "mean_turns_failures_as_7": 6.902017291066282,
+          "median_turns": 7,
+          "min_turns": 2,
+          "p95_turns": 7.0,
+          "rank_within_arm": 2,
+          "ranking_key": [
+            -10,
+            59,
+            6.902017291066282,
+            437,
+            200
+          ],
+          "repeated_output_attempts_count": 437,
+          "repeated_valid_attempts_count": 404,
+          "report_path": "reports/r2_history_contrast_valid347_step200_raw.json",
+          "report_sha256": "e7ee549e3e23ed42c66e2ab9fedd0c07da837c6f60fd965d9aa2316108602729",
+          "solve_rate": 0.02881844380403458,
+          "solved": 10,
+          "status_counts": {
+            "invalid_format": 39,
+            "invalid_lexicon": 20,
+            "valid": 1999
+          },
+          "step": 200,
+          "target_subset_sha256": "9bb9dc423c0336f2e48bec07d1d6400538b4e2c5f0aa19b3de446e0dfef25376",
+          "targets_evaluated": 347,
+          "top_raw_outputs": [
+            [
+              "soare",
+              347
+            ],
+            [
+              "clint",
+              84
+            ],
+            [
+              "carve",
+              61
+            ],
+            [
+              "unzip",
+              38
+            ],
+            [
+              "abaft",
+              33
+            ],
+            [
+              "dampy",
+              27
+            ],
+            [
+              "welk",
+              24
+            ],
+            [
+              "cloot",
+              23
+            ],
+            [
+              "truck",
+              23
+            ],
+            [
+              "droop",
+              23
+            ]
+          ],
+          "total_attempts": 2058,
+          "unsolved": 337
+        },
+        {
+          "adapter_config_sha256": "f6f865986ca7c3d5f89901f41b7061721932123b9bf86c681e93db086f2c76fb",
+          "adapter_weight_sha256": "22d167dab2ebef855d5bfd819282b0be4c645d392d7739c1da3703bea33de8c0",
+          "arm": "contrast",
+          "checkpoint_manifest_sha256": "029824e66f3ab2849d14688dd37e78ef781e933259438e7d45e533678b99d8aa",
+          "checkpoint_path": "artifacts/checkpoints/lfm2_350m_qlora_r2_history_contrast_step_100",
+          "environment": {
+            "platform": "macOS-26.6.1-arm64-arm-64bit-Mach-O",
+            "python_version": "3.14.3 (main, Feb  3 2026, 15:32:20) [Clang 17.0.0 (clang-1700.6.3.2)]"
+          },
+          "first_turn_prompt_sha256": "797c361d53cad2cd9f3363bbb076bd71e621e3de3cf8b5c0c0cab547bc3b0945",
+          "games_with_repeated_output_count": 211,
+          "games_with_repeated_valid_guess_count": 189,
+          "gate": {
+            "gate_passed": false,
+            "mean_turns_le_3_8": false,
+            "p95_turns_le_5": false,
+            "solved_ge_341_of_347": false,
+            "zero_games_with_repeated_valid_guess": false,
+            "zero_invalid_attempts": false,
+            "zero_repeated_output_attempts": false
+          },
+          "global_rank": 5,
+          "invalid_attempts_count": 76,
+          "invalid_format_count": 33,
+          "invalid_lexicon_count": 43,
+          "invalid_type_count": 0,
+          "max_turns": 7,
+          "mean_turns_failures_as_7": 6.913544668587896,
+          "median_turns": 7,
+          "min_turns": 2,
+          "p95_turns": 7.0,
+          "rank_within_arm": 3,
+          "ranking_key": [
+            -8,
+            76,
+            6.913544668587896,
+            378,
+            100
+          ],
+          "repeated_output_attempts_count": 378,
+          "repeated_valid_attempts_count": 332,
+          "report_path": "reports/r2_history_contrast_valid347_step100_raw.json",
+          "report_sha256": "8ea165b7b56ad1486a9e1cda2a9fb938c0ce356a72f251272b9027bfebbc7154",
+          "solve_rate": 0.023054755043227664,
+          "solved": 8,
+          "status_counts": {
+            "invalid_format": 33,
+            "invalid_lexicon": 43,
+            "valid": 1984
+          },
+          "step": 100,
+          "target_subset_sha256": "9bb9dc423c0336f2e48bec07d1d6400538b4e2c5f0aa19b3de446e0dfef25376",
+          "targets_evaluated": 347,
+          "top_raw_outputs": [
+            [
+              "soare",
+              347
+            ],
+            [
+              "clint",
+              108
+            ],
+            [
+              "dampy",
+              82
+            ],
+            [
+              "unzip",
+              72
+            ],
+            [
+              "abaca",
+              35
+            ],
+            [
+              "clank",
+              31
+            ],
+            [
+              "abaft",
+              30
+            ],
+            [
+              "brink",
+              29
+            ],
+            [
+              "riyal",
+              28
+            ],
+            [
+              "clerk",
+              24
+            ]
+          ],
+          "total_attempts": 2060,
+          "unsolved": 339
+        },
+        {
+          "adapter_config_sha256": "f6f865986ca7c3d5f89901f41b7061721932123b9bf86c681e93db086f2c76fb",
+          "adapter_weight_sha256": "be1144907e3ccafee34c4c2068b8f88f8ba79c9415ee106e7d8e156b61a1ca2c",
+          "arm": "contrast",
+          "checkpoint_manifest_sha256": "2753553739f57d04fa5d20c01ef409641864d773d0147d72c668fd1474658d2a",
+          "checkpoint_path": "artifacts/checkpoints/lfm2_350m_qlora_r2_history_contrast_step_300",
+          "environment": {
+            "platform": "macOS-26.6.1-arm64-arm-64bit-Mach-O",
+            "python_version": "3.14.3 (main, Feb  3 2026, 15:32:20) [Clang 17.0.0 (clang-1700.6.3.2)]"
+          },
+          "first_turn_prompt_sha256": "797c361d53cad2cd9f3363bbb076bd71e621e3de3cf8b5c0c0cab547bc3b0945",
+          "games_with_repeated_output_count": 259,
+          "games_with_repeated_valid_guess_count": 232,
+          "gate": {
+            "gate_passed": false,
+            "mean_turns_le_3_8": false,
+            "p95_turns_le_5": false,
+            "solved_ge_341_of_347": false,
+            "zero_games_with_repeated_valid_guess": false,
+            "zero_invalid_attempts": false,
+            "zero_repeated_output_attempts": false
+          },
+          "global_rank": 7,
+          "invalid_attempts_count": 89,
+          "invalid_format_count": 49,
+          "invalid_lexicon_count": 40,
+          "invalid_type_count": 0,
+          "max_turns": 7,
+          "mean_turns_failures_as_7": 6.910662824207493,
+          "median_turns": 7,
+          "min_turns": 2,
+          "p95_turns": 7.0,
+          "rank_within_arm": 4,
+          "ranking_key": [
+            -8,
+            89,
+            6.910662824207493,
+            491,
+            300
+          ],
+          "repeated_output_attempts_count": 491,
+          "repeated_valid_attempts_count": 441,
+          "report_path": "reports/r2_history_contrast_valid347_step300_raw.json",
+          "report_sha256": "232d56c7623203eafe5865e2fea8326187373bba922dc320cab5f6f461ea02f1",
+          "solve_rate": 0.023054755043227664,
+          "solved": 8,
+          "status_counts": {
+            "invalid_format": 49,
+            "invalid_lexicon": 40,
+            "valid": 1970
+          },
+          "step": 300,
+          "target_subset_sha256": "9bb9dc423c0336f2e48bec07d1d6400538b4e2c5f0aa19b3de446e0dfef25376",
+          "targets_evaluated": 347,
+          "top_raw_outputs": [
+            [
+              "soare",
+              347
+            ],
+            [
+              "clint",
+              67
+            ],
+            [
+              "coral",
+              32
+            ],
+            [
+              "equip",
+              29
+            ],
+            [
+              "spunk",
+              25
+            ],
+            [
+              "ditty",
+              20
+            ],
+            [
+              "gourd",
+              19
+            ],
+            [
+              "baffs",
+              18
+            ],
+            [
+              "denet",
+              17
+            ],
+            [
+              "flesh",
+              17
+            ]
+          ],
+          "total_attempts": 2059,
+          "unsolved": 339
+        }
+      ],
+      "winner_gate_passed": false,
+      "winner_step": 400
+    }
+  },
+  "canonical_arms": [
+    "contrast",
+    "anchor_control"
+  ],
+  "canonical_steps": [
+    100,
+    200,
+    300,
+    400
+  ],
+  "experiment": "r2_history_contrast_vs_anchor_control",
+  "global_ranking": [
+    {
+      "arm": "anchor_control",
+      "gate_passed": false,
+      "rank": 1,
+      "ranking_key": [
+        -17,
+        113,
+        6.7982708933717575,
+        464,
+        400
+      ],
+      "step": 400
+    },
+    {
+      "arm": "contrast",
+      "gate_passed": false,
+      "rank": 2,
+      "ranking_key": [
+        -16,
+        106,
+        6.815561959654179,
+        502,
+        400
+      ],
+      "step": 400
+    },
+    {
+      "arm": "contrast",
+      "gate_passed": false,
+      "rank": 3,
+      "ranking_key": [
+        -10,
+        59,
+        6.902017291066282,
+        437,
+        200
+      ],
+      "step": 200
+    },
+    {
+      "arm": "anchor_control",
+      "gate_passed": false,
+      "rank": 4,
+      "ranking_key": [
+        -8,
+        44,
+        6.916426512968299,
+        318,
+        100
+      ],
+      "step": 100
+    },
+    {
+      "arm": "contrast",
+      "gate_passed": false,
+      "rank": 5,
+      "ranking_key": [
+        -8,
+        76,
+        6.913544668587896,
+        378,
+        100
+      ],
+      "step": 100
+    },
+    {
+      "arm": "anchor_control",
+      "gate_passed": false,
+      "rank": 6,
+      "ranking_key": [
+        -8,
+        85,
+        6.916426512968299,
+        472,
+        300
+      ],
+      "step": 300
+    },
+    {
+      "arm": "contrast",
+      "gate_passed": false,
+      "rank": 7,
+      "ranking_key": [
+        -8,
+        89,
+        6.910662824207493,
+        491,
+        300
+      ],
+      "step": 300
+    },
+    {
+      "arm": "anchor_control",
+      "gate_passed": false,
+      "rank": 8,
+      "ranking_key": [
+        -7,
+        63,
+        6.92507204610951,
+        430,
+        200
+      ],
+      "step": 200
+    }
+  ],
+  "global_tie_breaker": "contrast_before_anchor_control",
+  "input_identity": {
+    "checkpoint_count": 8,
+    "evaluation_environment": {
+      "platform": "macOS-26.6.1-arm64-arm-64bit-Mach-O",
+      "python_version": "3.14.3 (main, Feb  3 2026, 15:32:20) [Clang 17.0.0 (clang-1700.6.3.2)]"
+    },
+    "first_turn_prompt_sha256": "797c361d53cad2cd9f3363bbb076bd71e621e3de3cf8b5c0c0cab547bc3b0945",
+    "raw_report_count": 8,
+    "training_preflight": {
+      "launch_status": "completed",
+      "path": "reports/r2_history_ablation_preflight.json",
+      "sha256": "b50f200ff9d9ccf17388b14c431d826f5bf902e3858f29feb34160452d4e8349",
+      "status": "passed"
+    },
+    "validation": {
+      "guesses_path": "data/classic/allowed_guesses.txt",
+      "guesses_sha256": "feacc549249b5dcb43e2799fbbcda14ebc33d55904fb15d043779104e60c1579",
+      "manifest_path": "data/classic_sft_v1/manifest.json",
+      "manifest_sha256": "9f063035ff71d8d6d212b43130fd589ecdf3e323d8de22599704c406e10e3f59",
+      "solutions_path": "data/classic/solutions.txt",
+      "solutions_sha256": "f40e47975cf360ff9febe7d49c8e285054d8fa3fb9644cea575922060951d6ee",
+      "valid_target_count": 347,
+      "valid_targets_sha256": "9bb9dc423c0336f2e48bec07d1d6400538b4e2c5f0aa19b3de446e0dfef25376"
+    }
+  },
+  "interpretation_boundary": {
+    "bitwise_common_random_numbers": false,
+    "matched_single_seed_control": true,
+    "paired_deltas_are_descriptive": true,
+    "promotion_is_based_only_on_closed_loop_frozen_validation": true
+  },
+  "matched_steps": [
+    {
+      "contrast_better_by_ranking_tuple": false,
+      "contrast_minus_control": {
+        "games_with_repeated_valid_guess_count": 16,
+        "invalid_attempts_count": 32,
+        "mean_turns_failures_as_7": -0.0028818443804032867,
+        "p95_turns": 0.0,
+        "repeated_output_attempts_count": 60,
+        "solved": 0
+      },
+      "ranking_tuple_tied": false,
+      "step": 100
+    },
+    {
+      "contrast_better_by_ranking_tuple": true,
+      "contrast_minus_control": {
+        "games_with_repeated_valid_guess_count": 6,
+        "invalid_attempts_count": -4,
+        "mean_turns_failures_as_7": -0.02305475504322807,
+        "p95_turns": 0.0,
+        "repeated_output_attempts_count": 7,
+        "solved": 3
+      },
+      "ranking_tuple_tied": false,
+      "step": 200
+    },
+    {
+      "contrast_better_by_ranking_tuple": false,
+      "contrast_minus_control": {
+        "games_with_repeated_valid_guess_count": 9,
+        "invalid_attempts_count": 4,
+        "mean_turns_failures_as_7": -0.0057636887608065734,
+        "p95_turns": 0.0,
+        "repeated_output_attempts_count": 19,
+        "solved": 0
+      },
+      "ranking_tuple_tied": false,
+      "step": 300
+    },
+    {
+      "contrast_better_by_ranking_tuple": false,
+      "contrast_minus_control": {
+        "games_with_repeated_valid_guess_count": 12,
+        "invalid_attempts_count": -7,
+        "mean_turns_failures_as_7": 0.017291066282421497,
+        "p95_turns": 0.0,
+        "repeated_output_attempts_count": 38,
+        "solved": -1
+      },
+      "ranking_tuple_tied": false,
+      "step": 400
+    }
+  ],
+  "overall_winner": {
+    "arm": "anchor_control",
+    "gate_passed": false,
+    "step": 400
+  },
+  "promotion": {
+    "decision": "No checkpoint passed every frozen-validation promotion gate.",
+    "eligible_checkpoint_count": 0,
+    "eligible_checkpoints": [],
+    "model_ready": false,
+    "selected_checkpoint": null
+  },
+  "ranking_tuple_order": [
+    "solved_desc",
+    "invalid_attempts_asc",
+    "mean_turns_asc",
+    "repeated_output_attempts_asc",
+    "step_asc"
+  ],
+  "status": "passed",
+  "sweep_schema_version": 1,
+  "test_lock": {
+    "allow_test_evaluation_used": false,
+    "split": "valid",
+    "statement": "Only the frozen 347-target validation split affected this sweep; no test split file was opened or evaluated.",
+    "test_examples_evaluated": 0,
+    "test_files_opened": 0
+  }
+}
