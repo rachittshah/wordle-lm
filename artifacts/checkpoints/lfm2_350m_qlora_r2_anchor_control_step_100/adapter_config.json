@@ -1,0 +1,37 @@
+{
+    "adapter_path": "artifacts/adapters/lfm2_350m_qlora_r2_anchor_control",
+    "batch_size": 8,
+    "data": "/private/var/folders/jd/mmdy7hp53dqf7xnlmz3133300000gp/T/wordle-r2-launch-udsfs5d7/data/anchor_control",
+    "fine_tune_type": "lora",
+    "grad_accumulation_steps": 1,
+    "grad_checkpoint": false,
+    "iters": 400,
+    "learning_rate": 1e-05,
+    "lora_parameters": {
+        "rank": 16,
+        "dropout": 0.05,
+        "scale": 16
+    },
+    "lr_schedule": null,
+    "mask_prompt": true,
+    "max_seq_length": 256,
+    "model": "/private/var/folders/jd/mmdy7hp53dqf7xnlmz3133300000gp/T/wordle-r2-launch-udsfs5d7/model",
+    "num_layers": -1,
+    "optimizer": "adamw",
+    "optimizer_config": {
+        "adamw": {
+            "weight_decay": 0.01,
+            "bias_correction": true
+        }
+    },
+    "project_name": "wordle-lm-r2-history-ablation",
+    "report_to": null,
+    "resume_adapter_file": "/private/var/folders/jd/mmdy7hp53dqf7xnlmz3133300000gp/T/wordle-r2-launch-udsfs5d7/checkpoint/adapters.safetensors",
+    "save_every": 100,
+    "seed": 42,
+    "steps_per_eval": 100,
+    "steps_per_report": 10,
+    "test": false,
+    "train": true,
+    "val_batches": 25
+}
